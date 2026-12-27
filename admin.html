@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="stylesheet" href="style.css"><style>
+.wrap{overflow-x:auto;border:1px solid #b8892b;border-radius:14px;background:var(--card)}
+.grid{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.grid th,.grid td{padding:12px 14px;border-bottom:1px solid var(--line)}
+.grid th{background:var(--a1);color:#fff;white-space:nowrap}
+.grid tr:last-child td{border-bottom:0}
+.grid td:last-child{white-space:nowrap}
+.grid button{padding:7px 14px;margin-right:6px;border:1px solid var(--a2);border-radius:20px;background:var(--a2);color:#fff;font-weight:600;cursor:pointer}
+.grid button.no{background:#a3232f;border-color:#a3232f}
+.grid button:disabled{opacity:.5;cursor:wait}
+</style></head><body class="admin">
+<div class="gold" id="box"><form id="login"><h1>🛡️ Admin</h1><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><label><input type="checkbox" id="keep"> Remember me</label><button class="go">Log in</button></form></div>
+<div id="panel" style="width:min(1000px,100%)" hidden><div id="stats"></div>
+<h1>Fact of the day</h1><input id="factText" maxlength="200" placeholder="Type your own fact"><button class="go" id="postFact">Post</button> <button class="go" id="clearFact">Use daily facts</button><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
+<h1>Find users</h1>
+<select id="role"><option value="">All</option><option value="student">Students</option><option value="faculty">Faculty</option></select>
+<input id="find" type="search" placeholder="Search name, roll no, department or email">
+<div id="studentBox"><h1>Students</h1><div class="wrap" style="margin:12px 0"><table class="grid"><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Roll No</th><th>Status</th><th>Action</th></tr></thead><tbody id="student"></tbody></table></div></div>
+<div id="facultyBox"><h1>Faculty</h1><div class="wrap" style="margin:12px 0"><table class="grid"><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Department</th><th>College ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="faculty"></tbody></table></div></div>
+<p id="count"></p><button class="go" id="out">Log out</button></div>
+<p id="msg"></p>
+<script type="module">
+import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser } from "./firebase-config.js";
+const $ = id => document.getElementById(id), say = t => $("msg").textContent = t;
+const maker = getAuth(initializeApp(config, "maker")); // creates users without logging the admin out
+let stop, stopUsers, users = [];
+function userRow(u) {
+  const tr = document.createElement("tr");
+  const cells = [u.name, u.email, u.mobile, u.extra, ...(u.role === "faculty" ? [u.collegeId] : []), u.blocked ? "Blocked" : "Active"];
+  for (const t of cells) tr.insertCell().textContent = t ?? "";
+  const v = document.createElement("button"), b = document.createElement("button");
+  v.textContent = "View profile"; v.onclick = () => viewProfile(u).catch(e => say(e.message));
+  b.textContent = u.blocked ? "Unblock" : "Block"; b.className = u.blocked ? "" : "no";
+  b.onclick = () => updateDoc(doc(db, "users", u.id), { blocked: !u.blocked }).catch(e => say(e.message));
+  tr.insertCell().append(v, b); return tr;
+}
+function show() {
+  const role = $("role").value, q = $("find").value.trim().toLowerCase();
+  let total = 0;
+  for (const kind of ["student", "faculty"]) {
+    $(kind + "Box").hidden = !!role && role !== kind;
+    const list = users.filter(u => u.role === kind && [u.name, u.extra, u.collegeId, u.email].join(" ").toLowerCase().includes(q));
+    $(kind).replaceChildren(...list.map(userRow));
+    if (!list.length) {
+      const cell = $(kind).insertRow().insertCell(); cell.colSpan = kind === "faculty" ? 7 : 6; cell.textContent = "No users to show.";
+    }
+    if (!role || role === kind) total += list.length;
+  }
+  $("count").textContent = total + " user(s)";
+}
+$("role").onchange = $("find").oninput = show;
+async function viewProfile(u) {
+  const p = { ...(await getDoc(doc(db, "profiles", u.id))).data(), ...(await getDoc(doc(db, "extras", u.id))).data() };
+  const add = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
+  const box = add(document.body, "dialog");
+  box.onclose = () => box.remove();
+  add(box, "h2", { textContent: u.name });
+  if (p.photo?.startsWith("data:image/jpeg;base64,")) {
+    add(box, "img", { src: p.photo, alt: "Profile photo", width: 180 });
+    add(add(box, "p"), "a", { href: p.photo, download: String(u.extra || u.name).replace(/[^\w-]+/g, "_") + ".jpg", textContent: "⬇ Download photo" });
+  } else add(box, "p", { textContent: "No photo saved yet." });
+  for (const [key, label] of [["mobile", "Mobile"], ["dob", "Date of birth"], ["blood", "Blood group"], ["address", "Address"], ["parent", "Parent"], ["parentMobile", "Parent’s mobile"], ["designation", "Designation"], ["specialization", "Specialization"], ["joined", "Date of joining"], ["experience", "Experience (years)"], ["pci", "PCI registration"], ["publications", "Publications and patents"], ["events", "Conferences and awards"], ["qualification", "Qualification"], ["course", "Course"], ["year", "Year"], ["semester", "Semester"], ["section", "Section"], ["batch", "Batch"], ["about", "About"], ["skills", "Skills"], ["gender", "Gender"], ["nationality", "Nationality"], ["tongue", "Mother tongue"], ["languages", "Languages"], ["permanent", "Permanent address"], ["father", "Father"], ["fatherMobile", "Father’s mobile"], ["mother", "Mother"], ["motherMobile", "Mother’s mobile"], ["sscSchool", "SSC school"], ["sscYear", "SSC year"], ["sscMarks", "SSC marks"], ["interSchool", "Inter/Diploma college"], ["interYear", "Inter/Diploma year"], ["interMarks", "Inter/Diploma marks"], ["admYear", "Admission year"], ["admType", "Admission type"], ["stay", "Stay"], ["interest", "Area of interest"], ["plans", "Higher study plans"], ["exName", "Emergency contact"], ["exRelation", "Relation"], ["exPhone", "Emergency phone"]])
+    if (p[key]) add(box, "p", { textContent: label + ": " + p[key] });
+  for (const [key, label] of [["linkedin", "LinkedIn"], ["resume", "Resume"]])
+    if (p[key]?.startsWith("https://")) add(add(box, "p"), "a", { href: p[key], target: "_blank", rel: "noopener", textContent: "🔗 " + label });
+  let won = []; try { won = JSON.parse(p.achievements || "[]"); } catch {}
+  for (const a of won) if (/^https:\/\/(drive|docs)\.google\.com\//.test(a.url)) add(add(box, "p"), "a", { href: a.url, target: "_blank", rel: "noopener", textContent: "🏆 " + a.type + ": " + a.title });
+  for (const d of p.docs ?? []) if (/^https:\/\/(drive|docs)\.google\.com\//.test(d.url)) add(add(box, "p"), "a", { href: d.url, target: "_blank", rel: "noopener", textContent: "📄 " + d.title });
+  add(box, "button", { className: "go", textContent: "Close", onclick: () => box.close() });
+  box.showModal();
+}
+const go = $("login").querySelector(".go"), busy = on => { go.disabled = on; go.classList.toggle("busy", on); };
+$("login").onsubmit = async e => {
+  e.preventDefault(); say(""); busy(true);
+  try {
+    await setPersistence(auth, $("keep").checked ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, $("email").value, $("pw").value);
+  } catch { say("Login failed."); }
+  busy(false);
+};
+const setFact = text => setDoc(doc(db, "settings", "fact"), { text }).then(() => say(text ? "Fact posted." : "Daily facts restored.")).catch(e => say(e.message));
+$("postFact").onclick = () => $("factText").value.trim() && setFact($("factText").value.trim());
+$("clearFact").onclick = () => setFact("");
+let idle, pending = 0;
+const rest = () => { clearTimeout(idle); if (auth.currentUser) idle = setTimeout(() => signOut(auth).then(() => say("Logged out after 10 minutes of inactivity.")), 600000); };
+for (const ev of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(ev, rest, { passive: true });
+function stats() {
+  const n = f => users.filter(f).length;
+  $("stats").replaceChildren(...[["Students", n(u => u.role === "student")], ["Faculty", n(u => u.role === "faculty")], ["Pending", pending], ["Blocked", n(u => u.blocked)]].map(([k, v]) => {
+    const c = document.createElement("div"); c.append(Object.assign(document.createElement("b"), { textContent: v }), k); return c;
+  }));
+}
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  stop?.(); stopUsers?.(); users = []; show(); $("panel").hidden = true; $("box").hidden = !!u; rest();
+  if (!u) return;
+  const me = await getDoc(doc(db, "users", u.uid));
+  if (me.data()?.role !== "admin") { say("Not an admin account."); return signOut(auth); }
+  $("panel").hidden = false; say("");
+  // add the email lookup for requests decided before this update
+  getDocs(query(collection(db, "requests"), where("status", "in", ["approved", "rejected"])))
+    .then(s => Promise.all(s.docs.map(d => setDoc(doc(db, "status", d.data().email), { status: d.data().status }))))
+    .catch(e => say("Could not update request statuses: " + e.message));
+  stopUsers = onSnapshot(collection(db, "users"), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); stats(); }, e => say(e.message));
+  stop = onSnapshot(query(collection(db, "requests"), where("status", "==", "pending")), s => {
+    pending = s.size; stats();
+    $("list").replaceChildren(...s.docs.map(row));
+    if (s.empty) {
+      const cell = $("list").insertRow().insertCell(); cell.colSpan = 6; cell.textContent = "No pending requests.";
+    }
+  });
+});
+function row(r) {
+  const d = r.data(), box = document.createElement("tr"), ok = document.createElement("button"), no = document.createElement("button");
+  for (const t of [d.name, d.role, d.email, d.mobile, d.collegeId ? d.extra + " | ID " + d.collegeId : d.extra]) box.insertCell().textContent = t ?? "";
+  ok.textContent = "Approve"; no.textContent = "Reject"; no.className = "no";
+  const mark = async status => {
+    await setDoc(doc(db, "status", d.email), { status }); // looked up by email on the login page
+    if (d.token) await updateDoc(doc(db, "status", d.token), { status });
+  };
+  no.onclick = async () => {
+    try { await mark("rejected"); await updateDoc(r.ref, { status: "rejected" }); }
+    catch (err) { say("Rejection failed: " + err.message); }
+  };
+  ok.onclick = async () => {
+    ok.disabled = true;
+    try {
+      const { user } = await createUserWithEmailAndPassword(maker, d.email, crypto.randomUUID() + "Aa1!");
+      try {
+        await setDoc(doc(db, "users", user.uid), { role: d.role, name: d.name, email: d.email, mobile: d.mobile, extra: d.extra, ...(d.collegeId && { collegeId: d.collegeId }) });
+      } catch (err) { await deleteUser(user); throw err; }
+      await mark("approved");
+      await updateDoc(r.ref, { status: "approved" });
+      await sendPasswordResetEmail(auth, d.email);
+      await signOut(maker); say("Approved. A password link was emailed to " + d.email);
+    } catch (err) { say("Approval failed: " + err.message); ok.disabled = false; }
+  };
+  box.insertCell().append(ok, no); return box;
+}
+</script><script src="ui.js"></script><script src="theme.js"></script><script type="module" src="notice.js"></script><script type="module" src="tickets.js"></script><script type="module" src="admin-menu.js"></script></body></html>

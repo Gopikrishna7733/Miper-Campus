@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Campus Login</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><button data-role="student" class="on">Student login</button><button data-role="faculty">Faculty login</button></nav>
+<main class="gold"><div class="card">
+<section class="form">
+ <form id="login"><h1>Sign In</h1><p class="who">Student account</p>
+  <input name="email" type="email" placeholder="Email" required autocomplete="username">
+  <input name="roll" id="roll" placeholder="Roll No" required maxlength="60" autocomplete="off">
+  <select name="ldept" id="ldept" aria-label="Department" required disabled hidden><option value="">Select department</option><option>Pharmaceutics</option><option>Pharmaceutical Chemistry</option><option>Pharmaceutical Analysis</option><option>Pharmacology</option><option>Pharmacognosy</option><option>Pharmacy Practice</option></select>
+  <input name="cid" id="cid" placeholder="College ID" required disabled hidden maxlength="40" autocomplete="off">
+  <input name="password" id="pw" type="password" placeholder="Password" required autocomplete="current-password">
+  <svg class="sling" viewBox="0 0 300 40" preserveAspectRatio="none"><path id="string" d="M0 4 Q150 4 300 4"/></svg>
+  <button class="go">Log in</button>
+  <label><input type="checkbox" name="remember"> Remember me</label>
+  <p><a href="#" id="forgot">Forgot password?</a></p></form>
+ <form id="signup" hidden><h1>Sign Up</h1><p class="who">Student account</p>
+  <input name="name" placeholder="Name of the student" required maxlength="80">
+  <input name="email" type="email" placeholder="Gmail" required autocomplete="email" pattern=".+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]" title="Use a @gmail.com address">
+  <input name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="Mobile number" required pattern="[6-9][0-9]{9}" title="10-digit mobile number">
+  <input name="extra" id="extra" placeholder="Roll No" required maxlength="60">
+  <input name="scid" id="scid" placeholder="College ID" required disabled hidden maxlength="40">
+  <select name="dept" id="dept" required disabled hidden><option value="">Select department</option><option>Pharmaceutics</option><option>Pharmaceutical Chemistry</option><option>Pharmaceutical Analysis</option><option>Pharmacology</option><option>Pharmacognosy</option><option>Pharmacy Practice</option></select>
+  <label><input type="checkbox" required> <span>I agree to the <a href="#" id="showterms">terms and conditions</a></span></label>
+  <button class="go">Submit details</button></form>
+ <p id="msg" role="status"></p><p id="req"></p>
+</section>
+<aside><h2 id="title">Welcome Back!</h2><p id="sub">We’re delighted to have you with us again.</p><p id="fact"></p><button id="swap">Create a campus account</button></aside>
+</div></main>
+<dialog id="terms"><h2>Terms and conditions</h2>
+<p><b>1. Your details.</b> The information you give must be true and your own.</p>
+<p><b>2. How we use it.</b> The college uses your name, Gmail, mobile number, department, Roll No or College ID to check your request and run your campus account. Profile details you add (photo, date of birth, blood group, address, parent and emergency contacts, document links) are used for college records and your portal ID card.</p>
+<p><b>3. Where it’s kept.</b> Your details are stored in an online database used by the college portal. College admins can view them.</p>
+<p><b>4. Your account.</b> Keep your password private and don’t share your account. Tell the college office if you think someone else has used it.</p>
+<p><b>5. Acceptable use.</b> Use the portal only for college work. Don’t try to access other people’s accounts or data.</p>
+<p><b>6. Approval and blocking.</b> The admin may approve, reject or block an account.</p>
+<p><b>7. Corrections.</b> To correct or delete your details, contact the college office.</p>
+<form method="dialog"><button class="go">Close</button></form></dialog>
+<div id="done" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M30 52l14 14 28-30"/></svg></div>
+<script type="module" src="app.js"></script><script src="ui.js"></script><script src="theme.js"></script><script src="intro.js"></script><script type="module" src="notice.js"></script></body></html>

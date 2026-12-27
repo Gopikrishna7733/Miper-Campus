@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['gopikrishnakanike@gmail.com'] &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    match /requests/{email} {
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.accepted == true
+        && request.resource.data.role in ['student','faculty']
+        && request.resource.data.email == email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.extra is string && request.resource.data.extra.size() <= 60
+        && request.resource.data.mobile.matches('[6-9][0-9]{9}')
+        && request.resource.data.get('collegeId', '') is string && request.resource.data.get('collegeId', '').size() <= 40
+        && request.resource.data.keys().hasOnly(['role','email','name','mobile','extra','collegeId','accepted','status','createdAt','token']);
+      allow read, update, delete: if isAdmin();
+    }
+    match /status/{token} {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['status']) && request.resource.data.status == 'pending';
+      allow write: if isAdmin();
+    }
+    match /profiles/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true
+        && request.resource.data.keys().hasOnly(['photo','mobile','dob','blood','address','parent','parentMobile','about','course','year','semester','designation','qualification','section','batch','hideNotice','hideFact','skills','startPage','clock','linkedin','github','resume','gender','nationality','tongue','languages','permanent','father','fatherMobile','mother','motherMobile','sscSchool','sscYear','sscMarks','interSchool','interYear','interMarks','admYear','admType','stay','interest','plans','achievements','specialization','joined','experience','pci','publications','events'])
+        && request.resource.data.get('achievements', '').size() < 6000
+        && request.resource.data.get('photo', '').size() < 150000;
+    }
+    match /extras/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true
+        && request.resource.data.keys().hasOnly(['exName','exRelation','exPhone','exSize','exLang','exCalm','docs'])
+        && request.resource.data.get('docs', []).size() <= 10;
+    }
+    match /tickets/{id} {
+      allow create: if request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.type is string && request.resource.data.type.size() <= 60
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && request.resource.data.keys().hasOnly(['uid','email','type','text','createdAt']);
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+    match /users/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow write: if isAdmin();
+      // a user may change only their own mobile number
+      allow update: if request.auth != null && request.auth.uid == uid
+        && resource.data.get('blocked', false) != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
+        && request.resource.data.mobile.matches('[6-9][0-9]{9}');
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /site/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

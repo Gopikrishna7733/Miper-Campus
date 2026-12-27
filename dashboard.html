@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="style.css">
+<style>
+body.dash{justify-content:flex-start;align-items:stretch;padding:76px 24px 24px 292px;transition:padding .45s}
+body.dash.mini{padding-left:104px}
+.side{position:fixed;z-index:15;left:14px;top:14px;bottom:14px;width:254px;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #ffffff40;border-radius:22px;background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 36px #0004;transition:width .45s cubic-bezier(.7,0,.2,1)}
+.side button{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:0;border-radius:12px;background:none;color:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+.side button:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.side button:focus-visible{outline:2px solid #d9b24a}
+.side svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:10px}.top img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain}.top b{flex:1;font:700 17px Georgia,serif}.side .top button{width:30px;justify-content:center;padding:6px}
+.side input{padding:8px 12px!important;font-size:14px!important}
+.menu{position:relative;flex:1;overflow-y:auto;overflow-x:hidden}
+.menu h2{font:600 12px system-ui;opacity:.6;padding:10px 12px 4px}
+#pill{position:absolute;left:0;right:0;top:0;border-radius:12px;background:color-mix(in srgb,var(--text) 14%,transparent);box-shadow:inset 0 0 0 1px #d9b24a99;pointer-events:none;transition:translate .45s cubic-bezier(.3,1.3,.5,1),height .3s}
+.sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:.35s}.sub>div{overflow:hidden;margin-left:20px;border-left:1px solid var(--line)}.sub.open{grid-template-rows:1fr;visibility:visible}
+.chev{margin-left:auto;transition:rotate .3s}.open-btn .chev{rotate:180deg}
+.switch{margin-left:auto;width:32px;height:18px;border-radius:20px;background:#8888;padding:2px}.switch::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#fff;transition:translate .3s}
+[aria-checked=true] .switch{background:var(--a2)}[aria-checked=true] .switch::after{translate:14px 0}
+.avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--a2);color:#fff;font-weight:700}
+.who2{display:flex;align-items:center;gap:10px;min-width:0}.who2 div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}.who2 small{display:block;opacity:.65;text-transform:capitalize}.side .who2 button{width:auto;padding:8px}
+.msgs{position:absolute;inset:0;z-index:2;padding:12px;border-radius:22px;background:var(--card);translate:-12px 0;opacity:0;visibility:hidden;transition:.35s}.msgs.open{translate:0;opacity:1;visibility:visible}.msgs p{padding:24px 12px;opacity:.7;font-size:14px}
+.rail{width:66px}.rail .label,.rail h2,.rail input,.rail .chev,.rail .switch,.rail .sub,.rail .top img,.rail .top b,.rail .who2 div,.rail .who2 button{display:none}
+.rail .menu button,.rail .top button{justify-content:center;width:100%}.rail .who2{justify-content:center}
+@media(min-height:660px){.rail .menu{overflow:visible}.rail .menu button:hover::after{content:attr(data-tip);position:absolute;left:52px;padding:5px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;z-index:5}}
+main{width:min(900px,100%);align-self:center;padding:28px;border-radius:22px;border:1px solid #d9b24a88;background:color-mix(in srgb,var(--card) 80%,transparent)}
+main p{margin-top:8px;opacity:.75}
+.ticker{align-self:center;flex:none}
+@media(max-width:640px){body.dash,body.dash.mini{padding:76px 12px 12px 90px}.side{left:8px;top:8px;bottom:8px}}
+.who2{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.set{display:grid;gap:16px;margin-top:14px}.set section{padding:16px;border:1px solid var(--line);border-radius:16px}.set h2{font-size:18px;margin-bottom:10px}
+.set .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.set label.f{flex-direction:column;gap:4px}.set label{margin:6px 0}
+.set canvas{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #d9b24a;margin-bottom:10px}.set input[type=range]{padding:0!important}
+.daily{padding:14px;border:1px solid #d9b24a;border-radius:14px}
+.hero{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}.hero .avatar{width:72px;height:72px;font-size:28px;border:3px solid #d9b24a}.hero b{font:700 22px Georgia,serif}.hero div{min-width:0;overflow-wrap:anywhere}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}.tabs button,.chips button,.ph button{padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--field);color:var(--text);cursor:pointer}.tabs button.on{background:var(--a2);border-color:#d9b24a;color:#fff}.chips{margin-top:10px}
+.ph{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.ph canvas{margin:0}.cam{position:relative;margin:0 0 0 -44px!important;width:40px;height:40px;border-radius:50%;background:var(--a2);display:grid!important;place-items:center;font-size:18px;cursor:pointer}.cam:focus-within{outline:2px solid #d9b24a}.cam input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.set h3{font-size:14px;margin-top:18px;padding-bottom:4px;border-bottom:1px solid var(--line)}.set .wide{grid-column:1/-1}
+.set textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:16px system-ui;resize:vertical}
+.savebar{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;margin:12px -16px -16px;padding:10px 16px;border-top:1px solid var(--line);border-radius:0 0 16px 16px;background:var(--card)}.savebar button{padding-inline:24px}
+.set{overflow-x:clip}.tabs{position:relative}.tabs button{position:relative;z-index:1;background:transparent;transition:color .3s}.tabs button.on{background:transparent}.glide{position:absolute;left:0;top:0;border-radius:20px;background:var(--a2);box-shadow:0 0 0 1px #d9b24a;transition:translate .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s}
+html{scrollbar-gutter:stable}
+main{min-height:calc(100vh - 170px);overflow:clip}
+.set details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.set summary{padding:12px 0;font-weight:700;cursor:pointer}
+.set input:not([type=checkbox],[type=range]),.set select,.set textarea{border-color:color-mix(in srgb,var(--text) 38%,transparent)}
+progress{accent-color:var(--a2)}
+.set input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;border-radius:20px;background:#8888 radial-gradient(circle,#fff 7px,#0000 8px) left/22px no-repeat;cursor:pointer;transition:background-position .3s,background-color .3s}.set input[type=checkbox]:checked{background-color:var(--a2);background-position:right}.set label:has(>[type=checkbox]){align-items:center;font-size:15px}
+.savebar.solo{justify-content:flex-end;margin:0;border:0;background:none;padding:0}
+</style></head><body class="dash" style="visibility:hidden">
+<div class="side" role="navigation" aria-label="Main menu">
+  <div class="top"><img src="logo.png" alt=""><b>MIPER</b><button id="fold" aria-label="Open or close menu"></button></div>
+  <div class="who2"><span class="avatar" id="av"></span><div><span id="name">Loading…</span><small id="role"></small></div><button id="out" aria-label="Log out" title="Log out"></button></div>
+  <input id="search" type="search" placeholder="Search menu" aria-label="Search menu">
+  <div class="menu" id="menu"><span id="pill"></span></div>
+  <section class="msgs" id="msgs"><button id="back">← Messages</button><p>No messages yet.</p></section>
+</div>
+<main id="page"><h1 id="title"></h1><p id="hi"></p><p>This section is ready to be designed.</p></main>
+<script src="theme.js"></script>
+<script type="module">
+import { auth, db, onAuthStateChanged, signOut, doc, getDoc } from "./firebase-config.js";
+const $ = id => document.getElementById(id), side = document.querySelector(".side"), menu = $("menu");
+const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I = {
+  Dashboard: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  Activity: "M13 3 5 14h6l-1 7 8-11h-6z",
+  "Study Materials": "M4 5a3 3 0 0 1 3-2h13v15H7a3 3 0 0 0-3 3z",
+  Schedule: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  Messages: "M4 5h16v12H9l-5 4z",
+  Projects: "m12 3 9 5-9 5-9-5zM3 13l9 5 9-5",
+  Reports: "M5 20V11M12 20V5M19 20v-6",
+  Settings: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4",
+  "Night mode": "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"
+};
+// rename or reorder the tabs here
+const groups = [["Main", ["Dashboard", "Activity", "Study Materials", "Schedule"]], ["Workspace", ["Messages", "Projects", "Reports"]], ["", ["Settings", "Night mode"]]];
+const subs = ["Lab Records", "Assignments", "Seminars"];
+const button = (name, parent) => {
+  const b = parent.appendChild(document.createElement("button"));
+  b.type = "button"; b.dataset.tip = name;
+  b.innerHTML = (I[name] ? icon(I[name]) : "") + `<span class="label">${name}</span>`;
+  return b;
+};
+let current, sub, parentBtn;
+for (const [head, names] of groups) {
+  if (head) menu.appendChild(document.createElement("h2")).textContent = head;
+  for (const name of names) {
+    const b = button(name, menu);
+    if (name === "Night mode") { b.id = "night"; b.setAttribute("role", "switch"); b.insertAdjacentHTML("beforeend", '<span class="switch"></span>'); b.onclick = toggleNight; continue; }
+    b.onclick = () => select(b);
+    if (name !== "Projects") continue;
+    parentBtn = b; b.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>');
+    sub = menu.appendChild(document.createElement("div")); sub.className = "sub";
+    const inner = sub.appendChild(document.createElement("div"));
+    for (const s of subs) { const c = button(s, inner); c.onclick = () => select(c); }
+    b.onclick = () => { if (side.classList.contains("rail")) fold(false); openSub(!sub.classList.contains("open")); select(b); };
+    sub.addEventListener("transitionend", place);
+  }
+}
+function place() {
+  const t = sub.contains(current) && (!sub.classList.contains("open") || side.classList.contains("rail")) ? parentBtn : current;
+  $("pill").hidden = t.hidden;
+  $("pill").style.height = t.offsetHeight + "px";
+  $("pill").style.translate = "0 " + t.offsetTop + "px";
+}
+function openSub(on) { sub.classList.toggle("open", on); parentBtn.classList.toggle("open-btn", on); parentBtn.setAttribute("aria-expanded", on); place(); }
+function select(b) {
+  const changed = current !== b; current = b; place();
+  const name = b.dataset.tip;
+  menu.querySelectorAll("[aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "page");
+  $("title").textContent = name; $("hi").hidden = name !== "Dashboard";
+  if (name === "Messages") $("msgs").classList.add("open");
+  if (changed && !document.body.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    requestAnimationFrame(() => [...$("page").children] // staggered entrance: one after another
+      .flatMap(c => c.classList.contains("set") ? [...c.children] : [c]).filter(c => c.offsetParent)
+      .forEach((part, i) => part.animate([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 450, delay: i * 90, easing: "ease-out", fill: "backwards" })));
+}
+function fold(rail) {
+  side.classList.toggle("rail", rail); document.body.classList.toggle("mini", rail);
+  $("fold").innerHTML = icon(rail ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6");
+  if (rail) { $("search").value = ""; filter(); }
+  place();
+}
+function filter() {
+  const q = $("search").value.trim().toLowerCase();
+  if (q) openSub(subs.some(s => s.toLowerCase().includes(q)));
+  menu.querySelectorAll("button").forEach(b => b.hidden = !(b.dataset.tip.toLowerCase().includes(q) || (b === parentBtn && sub.classList.contains("open"))));
+  menu.querySelectorAll("h2").forEach(h => h.hidden = !!q);
+  place();
+}
+function toggleNight() {
+  const dark = $("night").getAttribute("aria-checked") === "true";
+  document.querySelector(`.themes [data-name=${dark ? "light" : "dark"}]`).click();
+}
+const syncNight = () => $("night").setAttribute("aria-checked", !["light", "teal"].includes(document.documentElement.dataset.theme));
+new MutationObserver(syncNight).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+syncNight();
+$("out").innerHTML = icon("M9 4H5v16h4M15 8l4 4-4 4M19 12H9");
+$("fold").onclick = () => fold(!side.classList.contains("rail"));
+$("search").oninput = filter;
+$("back").onclick = () => $("msgs").classList.remove("open");
+$("out").onclick = () => signOut(auth);
+select(menu.querySelector("button"));
+fold(innerWidth <= 640);
+side.addEventListener("transitionend", place);
+onAuthStateChanged(auth, async u => {
+  if (!u) return location.replace("index.html");
+  const d = (await getDoc(doc(db, "users", u.uid))).data();
+  if (!d || d.blocked) return signOut(auth);
+  if (d.role === "faculty") return location.replace("faculty.html");
+  document.body.style.visibility = "";
+  $("name").textContent = d.name; $("role").textContent = d.role;
+  $("av").textContent = d.name.charAt(0).toUpperCase();
+  $("hi").textContent = `Welcome, ${d.name}`;
+});
+</script><script type="module" src="notice.js"></script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script></body></html>

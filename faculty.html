@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faculty</title><link rel="stylesheet" href="style.css">
+<style>
+body.fac{--bg1:#f7f3f2;--bg2:#efe7e6;--text:#2b1116;--card:#fff;--field:#fff;--line:#e4d5d6;--a1:#5c1425;--a2:#8c2a3f;--link:#5c1425;--p1:#8c2a3f;--p2:#350a14;justify-content:flex-start;gap:24px;padding:0 0 32px;color:var(--text);background:var(--bg1)}
+:root:is([data-theme=dark],[data-theme=graphite],[data-theme=miper],[data-theme=navy]) body.fac{--bg1:#170b0e;--card:#241216;--field:#30181e;--text:#f8ecee;--line:#4d2a32;--link:#f0cf7a}
+body.fac::before{display:none}
+header{align-self:stretch;background:#4a0f1e;color:#fff;border-bottom:3px solid #d9b24a}
+.bar{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto;padding:14px 80px 10px 20px}
+.bar img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain}.bar b{font:700 20px Georgia,serif;margin-right:auto}.bar b small{display:block;font:13px system-ui;color:#e8c15a}
+.avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--a2);color:#fff;font-weight:700;border:2px solid #d9b24a}
+.bar span{font-size:14px}.bar span small{display:block;opacity:.7;text-transform:capitalize}
+#night,#out{padding:8px 14px;border:1px solid #ffffff55;border-radius:8px;background:none;color:#fff;cursor:pointer}
+#menu{position:relative;display:flex;flex-wrap:wrap;gap:4px;max-width:1100px;margin:0 auto -3px;padding:4px 20px 0}
+#menu button{position:relative;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 10px 11px;border:0;border-radius:14px 14px 0 0;background:none;color:#f3dde1;font-size:13px;cursor:pointer;transition:color .3s,background-color .25s,translate .25s}
+#menu button:hover{background:#ffffff1a;translate:0 -3px}#menu button:focus-visible{outline:2px solid #e8c15a;outline-offset:-3px}
+#menu [aria-current],#menu [aria-current]:hover{background:none;color:var(--text);font-weight:700;translate:none}
+#menu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:scale .35s cubic-bezier(.3,1.8,.5,1)}
+#menu button:hover svg,#menu [aria-current] svg{scale:1.18}
+#glide{position:absolute;left:0;top:0;border-radius:14px 14px 0 0;background:var(--bg1);box-shadow:inset 0 4px 0 #d9b24a;transition:translate .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .3s}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.home section{padding:18px;border:1px solid var(--line);border-top:3px solid var(--a2);border-radius:12px}.home h2{font-size:17px}.home button{margin:10px 8px 0 0;padding:9px 14px;border:0;border-radius:8px;background:var(--a2);color:#fff;cursor:pointer}
+main{width:min(900px,100%);align-self:center;padding:28px;border-radius:22px;border:1px solid #d9b24a88;background:color-mix(in srgb,var(--card) 80%,transparent)}
+main p{margin-top:8px;opacity:.75}
+.ticker{align-self:center;flex:none}
+
+.set{display:grid;gap:16px;margin-top:14px}.set section{padding:16px;border:1px solid var(--line);border-radius:16px}.set h2{font-size:18px;margin-bottom:10px}
+.set .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.set label.f{flex-direction:column;gap:4px}.set label{margin:6px 0}
+.set canvas{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #d9b24a;margin-bottom:10px}.set input[type=range]{padding:0!important}
+.daily{padding:14px;border:1px solid #d9b24a;border-radius:14px}
+.hero{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}.hero .avatar{width:72px;height:72px;font-size:28px;border:3px solid #d9b24a}.hero b{font:700 22px Georgia,serif}.hero div{min-width:0;overflow-wrap:anywhere}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}.tabs button,.chips button,.ph button{padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--field);color:var(--text);cursor:pointer}.tabs button.on{background:var(--a2);border-color:#d9b24a;color:#fff}.chips{margin-top:10px}
+.ph{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.ph canvas{margin:0}.cam{position:relative;margin:0 0 0 -44px!important;width:40px;height:40px;border-radius:50%;background:var(--a2);display:grid!important;place-items:center;font-size:18px;cursor:pointer}.cam:focus-within{outline:2px solid #d9b24a}.cam input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.set h3{font-size:14px;margin-top:18px;padding-bottom:4px;border-bottom:1px solid var(--line)}.set .wide{grid-column:1/-1}
+.set textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:16px system-ui;resize:vertical}
+.savebar{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;margin:12px -16px -16px;padding:10px 16px;border-top:1px solid var(--line);border-radius:0 0 16px 16px;background:var(--card)}.savebar button{padding-inline:24px}
+.set{overflow-x:clip}.tabs{position:relative}.tabs button{position:relative;z-index:1;background:transparent;transition:color .3s}.tabs button.on{background:transparent}.glide{position:absolute;left:0;top:0;border-radius:20px;background:var(--a2);box-shadow:0 0 0 1px #d9b24a;transition:translate .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s}
+html{scrollbar-gutter:stable}
+main{min-height:calc(100vh - 170px);overflow:clip}
+.set details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.set summary{padding:12px 0;font-weight:700;cursor:pointer}
+.set input:not([type=checkbox],[type=range]),.set select,.set textarea{border-color:color-mix(in srgb,var(--text) 38%,transparent)}
+progress{accent-color:var(--a2)}
+.set input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;border-radius:20px;background:#8888 radial-gradient(circle,#fff 7px,#0000 8px) left/22px no-repeat;cursor:pointer;transition:background-position .3s,background-color .3s}.set input[type=checkbox]:checked{background-color:var(--a2);background-position:right}.set label:has(>[type=checkbox]){align-items:center;font-size:15px}
+.savebar.solo{justify-content:flex-end;margin:0;border:0;background:none;padding:0}
+
+body.fac main{width:min(1100px,calc(100% - 24px));background:var(--card);border-color:var(--line);border-radius:14px;min-height:60vh}
+@media(max-width:640px){.bar b small,.bar span{display:none}main{padding:16px}}
+/* banner in the faculty colours */
+body.fac .set .hero{min-height:0;padding:22px;align-items:center;background:linear-gradient(90deg,#350a14f5,#5c1425b3),url(campus.jpg) center/cover}
+/* tab switching */
+main{overflow:clip}
+@media(max-width:640px){#night,#out{font-size:12px;padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){#glide,#menu button,#menu svg{transition:none}}
+main{display:flex;flex-direction:column}#title{order:-2}#hi{order:-1}
+body.fac .nudge{grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 14px;font-size:14px}body.fac .nudge progress{height:8px}
+body.fac .daily{display:none}
+.home .wide{grid-column:1/-1;border-top-color:#d9b24a}.home p{overflow-wrap:anywhere}
+@media(max-width:640px){body.fac .nudge{grid-template-columns:1fr}}
+</style></head><body class="fac" style="visibility:hidden">
+<header>
+  <div class="bar"><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
+  <div id="menu" role="navigation" aria-label="Main menu"><button type="button" data-tip="Dashboard">Dashboard</button><button type="button" data-tip="My Classes">My Classes</button><button type="button" data-tip="Attendance">Attendance</button><button type="button" data-tip="Marks">Marks</button><button type="button" data-tip="Schedule">Schedule</button><button type="button" data-tip="Study Materials">Study Materials</button><button type="button" data-tip="Assignments">Assignments</button><button type="button" data-tip="Messages">Messages</button><button type="button" data-tip="Reports">Reports</button><button type="button" data-tip="Settings">Settings</button></div>
+</header>
+<main id="page"><h1 id="title">Dashboard</h1><p id="hi"></p><p id="empty" hidden>This section is ready to be designed.</p>
+  <div class="home" id="home">
+    <section><h2>Today’s classes</h2><p>No timetable added yet.</p></section>
+    <section><h2>Quick actions</h2><button data-go="Attendance">Mark attendance</button><button data-go="Marks">Enter marks</button></section>
+    <section><h2>Pending work</h2><p>Nothing pending.</p></section>
+    <section><h2>Notices</h2><p id="notice">No notices now.</p></section>
+    <section class="wide"><h2>Teaching tip of the day</h2><p id="tip"></p></section>
+  </div>
+</main>
+<script src="theme.js"></script>
+<script type="module">
+import { auth, db, onAuthStateChanged, signOut, doc, getDoc, onSnapshot } from "./firebase-config.js";
+const $ = id => document.getElementById(id), menu = $("menu");
+const ICONS = {
+  Dashboard: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  "My Classes": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 7",
+  Attendance: "M4 4h16v16H4zM8 12l3 3 5-6",
+  Marks: "m12 3 3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z",
+  Schedule: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  "Study Materials": "M4 5a3 3 0 0 1 3-2h13v15H7a3 3 0 0 0-3 3z",
+  Assignments: "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+  Messages: "M4 5h16v12H9l-5 4z",
+  Reports: "M5 20V11M12 20V5M19 20v-6",
+  Settings: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4"
+};
+for (const b of menu.querySelectorAll("[data-tip]")) b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[b.dataset.tip]}"/></svg>`);
+const glide = menu.appendChild(Object.assign(document.createElement("span"), { id: "glide" }));
+function place() {
+  const b = menu.querySelector("[aria-current]");
+  if (b) Object.assign(glide.style, { width: b.offsetWidth + "px", height: b.offsetHeight + "px", translate: `${b.offsetLeft}px ${b.offsetTop}px` });
+}
+new ResizeObserver(place).observe(menu); // also runs when the page first appears
+function select(b) {
+  menu.querySelectorAll("button").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "page"); place();
+  const name = b.dataset.tip, first = name === "Dashboard", changed = name !== $("title").textContent;
+  const tabs = [...menu.querySelectorAll("[data-tip]")], way = tabs.indexOf(b) > tabs.findIndex(t => t.dataset.tip === $("title").textContent) ? 1 : -1;
+  if (changed && !document.body.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    requestAnimationFrame(() => [...$("page").children].filter(c => c.offsetParent).forEach((part, i) => // slide in from the side you moved to
+      part.animate([{ opacity: 0, translate: way * 48 + "px 0" }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: i * 70, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" })));
+  $("title").textContent = name; $("hi").hidden = $("home").hidden = !first;
+}
+menu.querySelectorAll("[data-tip]").forEach(b => b.addEventListener("click", () => select(b)));
+const isNight = () => !["light", "teal"].includes(document.documentElement.dataset.theme);
+const syncNight = () => { $("night").setAttribute("aria-checked", isNight()); $("night").textContent = isNight() ? "☀️ Day mode" : "🌙 Night mode"; };
+$("night").onclick = () => document.querySelector(`.themes [data-name=${isNight() ? "light" : "dark"}]`).click();
+new MutationObserver(syncNight).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+syncNight();
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => menu.querySelector(`[data-tip="${b.dataset.go}"]`).click());
+$("out").onclick = () => signOut(auth);
+select(menu.firstElementChild);
+const TIPS = ["State the learning outcomes at the start of each class.", "Ask students to recall the last lesson before starting a new one.", "Short, frequent quizzes strengthen long-term memory.", "Pause after a question so that more students can think and answer.", "Teach in short segments, each followed by a quick activity.", "Link every drug mechanism to a real patient case.", "Work through one solved example before asking students to try.", "Give feedback soon, and say how to improve.", "Ask “why” and “how” questions to build deeper understanding.", "End class with a one-minute paper on the main point learned."];
+$("tip").textContent = TIPS[Math.floor((Date.now() + 19800000) / 864e5) % TIPS.length]; // changes at midnight IST
+onSnapshot(doc(db, "site", "notice"), n => $("notice").textContent = n.data()?.text || "No notices now.", () => {});
+onAuthStateChanged(auth, async u => {
+  if (!u) return location.replace("index.html");
+  const d = (await getDoc(doc(db, "users", u.uid))).data();
+  if (!d || d.blocked) return signOut(auth);
+  if (d.role !== "faculty") return location.replace("dashboard.html");
+  $("name").textContent = d.name; $("role").textContent = d.role;
+  $("av").textContent = d.name.charAt(0).toUpperCase();
+  $("hi").textContent = `Welcome, ${d.name}`;
+  document.body.style.visibility = "";
+});
+</script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script></body></html>
