@@ -62,9 +62,29 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    match /private/{id} {
+      allow read: if isAdmin() || (request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'faculty'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) == false);
+      allow write: if isAdmin();
+    }
     match /site/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+  
+    // faculty classes and attendance
+    function isFaculty() {
+      let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return request.auth != null && me.role == 'faculty' && me.get('blocked', false) == false;
+    }
+    match /classes/{id} {
+      allow read: if isAdmin() || (isFaculty() && resource.data.owner == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    match /attendance/{id} {
+      allow get: if isFaculty() && (resource == null || resource.data.owner == request.auth.uid);
+      allow create: if isFaculty() && request.resource.data.owner == request.auth.uid;
+      allow update: if isFaculty() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
     }
   }
 }

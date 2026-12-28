@@ -54,6 +54,12 @@ body.fac .nudge{grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
 body.fac .daily{display:none}
 .home .wide{grid-column:1/-1;border-top-color:#d9b24a}.home p{overflow-wrap:anywhere}
 @media(max-width:640px){body.fac .nudge{grid-template-columns:1fr}}
+.tool{display:grid;gap:12px;margin-top:12px}.tool .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tool select,.tool input:not([type=checkbox]),.tool textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:15px system-ui}
+.tool button{justify-self:start;padding:10px 18px;border:0;border-radius:8px;background:var(--a2);color:#fff;cursor:pointer}
+#roll-list label{align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}#roll-list input{width:20px;height:20px;accent-color:var(--a2)}
+body.tooling #empty{display:none}
+#links a{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--a2);border-radius:8px;text-decoration:none;color:var(--text);font-size:14px}#links a:hover{background:var(--bg1)}
 </style></head><body class="fac" style="visibility:hidden">
 <header>
   <div class="bar"><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
@@ -61,11 +67,20 @@ body.fac .daily{display:none}
 </header>
 <main id="page"><h1 id="title">Dashboard</h1><p id="hi"></p><p id="empty" hidden>This section is ready to be designed.</p>
   <div class="home" id="home">
-    <section><h2>Today’s classes</h2><p>No timetable added yet.</p></section>
+    <section><h2>My class timings</h2><div id="today"><p>No classes allotted yet.</p></div></section>
     <section><h2>Quick actions</h2><button data-go="Attendance">Mark attendance</button><button data-go="Marks">Enter marks</button></section>
     <section><h2>Pending work</h2><p>Nothing pending.</p></section>
     <section><h2>Notices</h2><p id="notice">No notices now.</p></section>
     <section class="wide"><h2>Teaching tip of the day</h2><p id="tip"></p></section>
+  </div>
+  <div class="tool" id="classes" hidden>
+    <p id="classNote">No classes allotted yet. The admin allots your classes.</p><div class="row" id="cards"></div><div id="roster"></div>
+  </div>
+  <div class="tool" id="attendance" hidden>
+    <h2>College attendance sheets</h2><div id="links" class="row">No links added yet.</div><h2>Mark in the portal</h2>
+    <div class="row"><select id="aclass" aria-label="Class"></select><input id="date" type="date" aria-label="Date"><select id="period" aria-label="Period"></select></div>
+    <p id="count"></p><div id="roll-list"></div>
+    <button id="saveAtt">Save attendance</button><p id="attNote" role="status"></p>
   </div>
 </main>
 <script src="theme.js"></script>
@@ -122,4 +137,80 @@ onAuthStateChanged(auth, async u => {
   $("hi").textContent = `Welcome, ${d.name}`;
   document.body.style.visibility = "";
 });
-</script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script></body></html>
+</script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script><script type="module">
+import { auth, db, onAuthStateChanged, doc, getDoc, setDoc, collection, query, where, onSnapshot, serverTimestamp } from "./firebase-config.js";
+const $ = id => document.getElementById(id);
+const option = (value, text) => Object.assign(document.createElement("option"), { value, textContent: text });
+let classes = new Map(), stop;
+// class / lab timings: add or change them here
+for (const t of ["09.30AM-10.50AM", "11.10AM-12.30PM", "01.30PM-02.50PM", "03.10PM-04.30PM", "09.30AM-12.30PM", "01.30PM-04.30PM"]) $("period").append(option(t, t));
+$("period").setAttribute("aria-label", "Class / lab timing");
+$("date").value = $("date").max = new Date(Date.now() + 19800000).toISOString().slice(0, 10); // today in India
+function show() {
+  const name = $("title").textContent;
+  $("classes").hidden = name !== "My Classes"; $("attendance").hidden = name !== "Attendance";
+  document.body.classList.toggle("tooling", name === "My Classes" || name === "Attendance");
+}
+new MutationObserver(show).observe($("title"), { childList: true });
+const label = c => `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}${c.timing ? " · " + c.timing : ""}`;
+const lines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
+const roll = line => line.split(",")[0].trim().toUpperCase();
+function fill(select, first) {
+  const old = select.value;
+  select.replaceChildren(option("", first), ...[...classes].map(([id, c]) => option(id, label(c))));
+  select.value = classes.has(old) ? old : "";
+}
+function showClasses() {
+  const slots = [...$("period").options].map(o => o.value), at = c => c.timing ? slots.indexOf(c.timing) : 99; // day order
+  $("today").replaceChildren(...[...classes.values()].sort((a, b) => at(a) - at(b)).map(c => Object.assign(document.createElement("p"), { textContent: `${c.timing || "Timing not set"}: ${c.subject}, ${c.course} Year ${c.year} ${c.section}` })));
+  if (!classes.size) $("today").textContent = "No classes allotted yet.";
+  $("classNote").textContent = classes.size ? "Tap a class to see its students." : "No classes allotted yet. The admin allots your classes.";
+  $("roster").replaceChildren();
+  $("cards").replaceChildren(...[...classes.values()].map(c => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${label(c)} · ${c.students.length} student${c.students.length === 1 ? "" : "s"}` });
+    b.onclick = () => $("roster").replaceChildren(Object.assign(document.createElement("h2"), { textContent: label(c) }), ...c.students.map((line, i) => Object.assign(document.createElement("p"), { textContent: `${i + 1}. ${line}` })));
+    return b;
+  }));
+}
+const key = () => `${$("aclass").value}_${$("date").value}_${$("period").value}`;
+const tally = () => { const all = [...$("roll-list").querySelectorAll("input")]; $("count").textContent = all.length ? `${all.filter(x => x.checked).length} present of ${all.length}. Untick the absentees.` : "Pick a class. The admin allots your classes."; };
+async function load() {
+  const c = classes.get($("aclass").value), now = key();
+  $("roll-list").replaceChildren(); $("saveAtt").disabled = true; $("attNote").textContent = ""; tally();
+  if (!c || !$("date").value) return;
+  try {
+    const old = (await getDoc(doc(db, "attendance", now))).data();
+    if (now !== key()) return; // selection changed while loading
+    $("roll-list").replaceChildren(...c.students.map(line => {
+      const row = document.createElement("label"), box = Object.assign(document.createElement("input"), { type: "checkbox", value: roll(line), checked: !old?.absent.includes(roll(line)) });
+      row.append(box, line); return row;
+    }));
+    $("attNote").textContent = old ? "Already marked. Saving will update it." : "";
+    $("saveAtt").disabled = false; tally();
+  } catch { $("attNote").textContent = "Could not load. Publish the new Firestore rules."; }
+}
+for (const id of ["aclass", "date", "period"]) $(id).onchange = load;
+$("roll-list").onchange = tally;
+$("aclass").onchange = () => { const t = classes.get($("aclass").value)?.timing; if (t) $("period").value = t; load(); }; // start at the allotted timing
+$("saveAtt").onclick = async () => {
+  const boxes = [...$("roll-list").querySelectorAll("input")];
+  try {
+    await setDoc(doc(db, "attendance", key()), { owner: auth.currentUser.uid, classId: $("aclass").value, date: $("date").value, period: $("period").value, present: boxes.filter(x => x.checked).map(x => x.value), absent: boxes.filter(x => !x.checked).map(x => x.value), savedAt: serverTimestamp() });
+    $("attNote").textContent = "Attendance saved.";
+  } catch { $("attNote").textContent = "Could not save. Check your internet and the rules."; }
+};
+onAuthStateChanged(auth, u => {
+  stop?.();
+  if (!u) return;
+  getDoc(doc(db, "private", "attendanceLinks")).then(s => {
+    const items = (s.data()?.items ?? []).filter(i => i.url.startsWith("https://"));
+    if (items.length) $("links").replaceChildren(...items.map(i => Object.assign(document.createElement("a"), { href: i.url, target: "_blank", rel: "noopener", textContent: i.name + " ↗" })));
+  }).catch(() => $("links").textContent = "Could not load the links. Publish the new Firestore rules.");
+  stop = onSnapshot(query(collection(db, "classes"), where("owner", "==", u.uid)), snap => {
+    classes = new Map(snap.docs.map(d => [d.id, d.data()]));
+    const chosen = $("aclass").value;
+    showClasses(); fill($("aclass"), "Select class");
+    if (!chosen || !classes.has(chosen)) load();
+  }, () => $("classNote").textContent = "Could not load classes. Publish the new Firestore rules.");
+});
+</script></body></html>

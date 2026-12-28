@@ -8,10 +8,20 @@
 .grid button{padding:7px 14px;margin-right:6px;border:1px solid var(--a2);border-radius:20px;background:var(--a2);color:#fff;font-weight:600;cursor:pointer}
 .grid button.no{background:#a3232f;border-color:#a3232f}
 .grid button:disabled{opacity:.5;cursor:wait}
+#allot{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#allot textarea,#cNote,#cList{grid-column:1/-1}
+#allot textarea{border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:16px system-ui}
+#allot #cNew{background:var(--card);color:var(--text);border:1px solid var(--a2)}
+#cList td:last-child button:last-child{background:#a3232f;border-color:#a3232f;margin:0}
 </style></head><body class="admin">
 <div class="gold" id="box"><form id="login"><h1>🛡️ Admin</h1><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><label><input type="checkbox" id="keep"> Remember me</label><button class="go">Log in</button></form></div>
 <div id="panel" style="width:min(1000px,100%)" hidden><div id="stats"></div>
-<h1>Fact of the day</h1><input id="factText" maxlength="200" placeholder="Type your own fact"><button class="go" id="postFact">Post</button> <button class="go" id="clearFact">Use daily facts</button><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
+<h1>Fact of the day</h1><input id="factText" maxlength="200" placeholder="Type your own fact"><button class="go" id="postFact">Post</button> <button class="go" id="clearFact">Use daily facts</button><h1>Attendance links</h1><textarea id="links" rows="8" style="width:100%;padding:12px" placeholder="Paste the staff message with batch names and links"></textarea><button class="go" id="saveLinks">Save links</button><h1>Allot classes</h1><div id="allot" style="display:grid;gap:10px">
+<select id="cFac" aria-label="Faculty"></select><select id="cCourse" aria-label="Course"><option>B.Pharm</option><option>Pharm.D</option><option>M.Pharm</option></select><select id="cYear" aria-label="Year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
+<select id="cTime" aria-label="Class or lab timing"><option value="">Select class/lab timing</option><option>09.30AM-10.50AM</option><option>11.10AM-12.30PM</option><option>01.30PM-02.50PM</option><option>03.10PM-04.30PM</option><option>09.30AM-12.30PM</option><option>01.30PM-04.30PM</option></select>
+<input id="cSection" placeholder="Section" maxlength="10"><input id="cSubject" placeholder="Subject" maxlength="80">
+<textarea id="cStudents" rows="8" style="padding:12px" placeholder="One student per line: Roll No, Name"></textarea>
+<button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
 <h1>Find users</h1>
 <select id="role"><option value="">All</option><option value="student">Students</option><option value="faculty">Faculty</option></select>
 <input id="find" type="search" placeholder="Search name, roll no, department or email">
@@ -20,10 +30,39 @@
 <p id="count"></p><button class="go" id="out">Log out</button></div>
 <p id="msg"></p>
 <script type="module">
-import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser } from "./firebase-config.js";
+import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser, addDoc, deleteDoc } from "./firebase-config.js";
 const $ = id => document.getElementById(id), say = t => $("msg").textContent = t;
 const maker = getAuth(initializeApp(config, "maker")); // creates users without logging the admin out
-let stop, stopUsers, users = [];
+let stop, stopUsers, stopClasses, users = [], classes = [], editing = "";
+const facName = id => users.find(u => u.id === id)?.name ?? "Unknown faculty";
+function showClasses() {
+  const chosen = $("cFac").value;
+  $("cFac").replaceChildren(new Option("Select faculty", ""), ...users.filter(u => u.role === "faculty" && !u.blocked).map(u => new Option(u.name + " · " + u.extra, u.id)));
+  $("cFac").value = chosen;
+  $("cRows").replaceChildren(...classes.map(c => {
+    const tr = document.createElement("tr"), edit = document.createElement("button"), del = document.createElement("button");
+    for (const t of [facName(c.owner), c.course, c.year, c.section, c.subject, c.timing || "Not set", c.students.length]) tr.insertCell().textContent = t;
+    edit.textContent = "Edit"; del.textContent = "Remove";
+    edit.onclick = () => { editing = c.id; $("cFac").value = c.owner; $("cCourse").value = c.course; $("cYear").value = c.year; $("cTime").value = c.timing ?? ""; $("cSection").value = c.section; $("cSubject").value = c.subject; $("cStudents").value = c.students.join("\n"); $("cSave").textContent = "Save changes"; $("cFac").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    del.onclick = () => confirm("Remove this class?") && deleteDoc(doc(db, "classes", c.id)).catch(e => $("cNote").textContent = e.message);
+    tr.insertCell().append(edit, del); return tr;
+  }));
+  if (!classes.length) { const cell = $("cRows").insertRow().insertCell(); cell.colSpan = 8; cell.textContent = "No classes allotted yet."; }
+}
+function clearClass() { editing = ""; for (const id of ["cTime", "cSection", "cSubject", "cStudents"]) $(id).value = ""; $("cSave").textContent = "Allot class"; }
+$("cNew").onclick = () => { clearClass(); $("cNote").textContent = ""; };
+$("cSave").onclick = async () => {
+  const note = t => $("cNote").textContent = t;
+  const students = $("cStudents").value.split("\n").map(l => l.trim()).filter(Boolean);
+  const data = { owner: $("cFac").value, course: $("cCourse").value, year: $("cYear").value, section: $("cSection").value.trim(), subject: $("cSubject").value.trim(), timing: $("cTime").value, students };
+  const rolls = students.map(l => l.split(",")[0].trim().toUpperCase());
+  if (!data.owner || !data.timing || !data.section || !data.subject || !students.length) return note("Choose a faculty and add the timing, section, subject and students.");
+  if (students.some(l => !/^[^,]+,.*\S/.test(l)) || new Set(rolls).size !== rolls.length) return note("Write each line as Roll No, Name, with no repeated Roll No.");
+  try {
+    await (editing ? setDoc(doc(db, "classes", editing), data) : addDoc(collection(db, "classes"), data));
+    clearClass(); note("Class saved for " + facName(data.owner) + ".");
+  } catch { note("Could not save. Publish the new Firestore rules."); }
+};
 function userRow(u) {
   const tr = document.createElement("tr");
   const cells = [u.name, u.email, u.mobile, u.extra, ...(u.role === "faculty" ? [u.collegeId] : []), u.blocked ? "Blocked" : "Active"];
@@ -47,6 +86,7 @@ function show() {
     if (!role || role === kind) total += list.length;
   }
   $("count").textContent = total + " user(s)";
+  showClasses();
 }
 $("role").onchange = $("find").oninput = show;
 async function viewProfile(u) {
@@ -81,6 +121,17 @@ $("login").onsubmit = async e => {
 const setFact = text => setDoc(doc(db, "settings", "fact"), { text }).then(() => say(text ? "Fact posted." : "Daily facts restored.")).catch(e => say(e.message));
 $("postFact").onclick = () => $("factText").value.trim() && setFact($("factText").value.trim());
 $("clearFact").onclick = () => setFact("");
+$("saveLinks").onclick = () => {
+  const items = []; let name = "";
+  for (const line of $("links").value.split("\n")) {
+    const url = line.match(/https:\/\/\S+/)?.[0];
+    const text = line.replace(url ?? "", "").replace(/\*|LINK FOR ATTENDANCE/gi, "").trim();
+    if (text) name = text;
+    if (url) { items.push({ name: name || "Attendance", url }); name = ""; }
+  }
+  if (!items.length) return say("No https links found, so nothing was changed.");
+  setDoc(doc(db, "private", "attendanceLinks"), { items }).then(() => say(items.length + " links saved.")).catch(e => say(e.message));
+};
 let idle, pending = 0;
 const rest = () => { clearTimeout(idle); if (auth.currentUser) idle = setTimeout(() => signOut(auth).then(() => say("Logged out after 10 minutes of inactivity.")), 600000); };
 for (const ev of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(ev, rest, { passive: true });
@@ -92,7 +143,7 @@ function stats() {
 }
 $("out").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  stop?.(); stopUsers?.(); users = []; show(); $("panel").hidden = true; $("box").hidden = !!u; rest();
+  stop?.(); stopUsers?.(); stopClasses?.(); users = []; classes = []; show(); $("panel").hidden = true; $("box").hidden = !!u; rest();
   if (!u) return;
   const me = await getDoc(doc(db, "users", u.uid));
   if (me.data()?.role !== "admin") { say("Not an admin account."); return signOut(auth); }
@@ -101,6 +152,7 @@ onAuthStateChanged(auth, async u => {
   getDocs(query(collection(db, "requests"), where("status", "in", ["approved", "rejected"])))
     .then(s => Promise.all(s.docs.map(d => setDoc(doc(db, "status", d.data().email), { status: d.data().status }))))
     .catch(e => say("Could not update request statuses: " + e.message));
+  stopClasses = onSnapshot(collection(db, "classes"), c => { classes = c.docs.map(d => ({ id: d.id, ...d.data() })); showClasses(); }, e => $("cNote").textContent = e.message);
   stopUsers = onSnapshot(collection(db, "users"), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); stats(); }, e => say(e.message));
   stop = onSnapshot(query(collection(db, "requests"), where("status", "==", "pending")), s => {
     pending = s.size; stats();
