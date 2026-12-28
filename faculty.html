@@ -69,10 +69,26 @@ body.fac .themes{position:absolute;top:10px;right:10px}.themes .burger{width:40p
 #menu button{flex:0 0 auto;min-width:78px}
 body.fac{gap:12px}
 }
+#burger,#shade{display:none}
+@media(max-width:800px){
+header{position:sticky;top:0;z-index:12}header.open{z-index:30}
+#burger{display:block;flex:none;width:44px;height:44px;border:2px solid #d9b24a;border-radius:12px;background:var(--a2);color:#fff;font-size:24px;cursor:pointer}
+.bar{gap:8px;padding:8px 60px 8px 10px}.bar>.avatar,.bar b small,.bar span{display:none}.bar b{min-width:0}
+body.fac .themes{position:fixed;top:10px;right:10px}
+#menu{position:fixed;z-index:25;left:8px;top:8px;bottom:8px;width:min(280px,calc(100vw - 56px));margin:0;padding:12px;flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;background:#4a0f1e;border:1px solid #d9b24a;border-radius:20px;box-shadow:0 12px 36px #0008;translate:calc(-100% - 20px) 0;visibility:hidden;transition:translate .35s,visibility .35s}
+#menu.show{translate:0 0;visibility:visible}
+#menu button{flex:none;flex-direction:row;gap:12px;width:100%;min-width:0;padding:12px 14px;border-radius:12px;font-size:15px;text-align:left}
+#menu button:hover{translate:none}
+#menu [aria-current],#menu [aria-current]:hover{background:var(--a2);color:#fff;box-shadow:0 0 0 1px #d9b24a}
+#glide{display:none}
+#shade.show{display:block;position:fixed;inset:0;z-index:24;background:#0007}
+}
+@media(prefers-reduced-motion:reduce){#menu{transition:none}}
 </style></head><body class="fac" style="visibility:hidden">
 <header>
-  <div class="bar"><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
+  <div class="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false">☰</button><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
   <div id="menu" role="navigation" aria-label="Main menu"><button type="button" data-tip="Dashboard">Dashboard</button><button type="button" data-tip="My Classes">My Classes</button><button type="button" data-tip="Attendance">Attendance</button><button type="button" data-tip="Marks">Marks</button><button type="button" data-tip="Schedule">Schedule</button><button type="button" data-tip="Study Materials">Study Materials</button><button type="button" data-tip="Assignments">Assignments</button><button type="button" data-tip="Messages">Messages</button><button type="button" data-tip="Reports">Reports</button><button type="button" data-tip="Settings">Settings</button></div>
+  <div id="shade"></div>
 </header>
 <main id="page"><h1 id="title">Dashboard</h1><p id="hi"></p><p id="empty" hidden>This section is ready to be designed.</p>
   <div class="home" id="home">
@@ -134,6 +150,14 @@ syncNight();
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => menu.querySelector(`[data-tip="${b.dataset.go}"]`).click());
 $("out").onclick = () => signOut(auth);
 select(menu.firstElementChild);
+// phones: the ☰ button opens the menu as a drawer
+const drawer = show => {
+  menu.classList.toggle("show", show); $("shade").classList.toggle("show", show);
+  document.querySelector("header").classList.toggle("open", show); $("burger").setAttribute("aria-expanded", show);
+};
+$("burger").onclick = () => drawer(true); $("shade").onclick = () => drawer(false);
+menu.addEventListener("click", e => { if (e.target.closest("button")) { drawer(false); scrollTo(0, 0); } });
+addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
 let ownTips = [], pinned = "";
 const showTip = () => { const all = window.TIPS.concat(ownTips); $("tip").textContent = pinned || all[Math.floor((Date.now() + 19800000) / 864e5) % all.length]; };
 showTip();
