@@ -197,7 +197,7 @@ const tabs = [...box.querySelectorAll(".tabs button")];
 tabs.forEach((b, i) => b.dataset.i = icons[i]);
 function status() {
   const all = (...n) => n.every(k => field(k)?.closest("label")?.hidden || field(k)?.value || q("#" + k)?.value);
-  const state = { Profile: all("mobile", "dob", "blood", "address", "about") && ["father", "mother", "parent"].some(k => field(k).value) && ["fatherMobile", "motherMobile", "parentMobile"].some(k => field(k).value) && !!q("#av").style.background,
+  const state = { Profile: all("mobile", "dob", "blood", "address", "about") && (me.role === "faculty" || ["father", "mother", "parent"].some(k => field(k).value) && ["fatherMobile", "motherMobile", "parentMobile"].some(k => field(k).value)) && !!q("#av").style.background,
     "Academic details": all("course", "year", "semester", "section", "batch", "designation", "qualification"), "Emergency contact": all("exName", "exPhone") };
   for (const b of tabs) if (b.dataset.tip in state) b.dataset.s = state[b.dataset.tip] ? "ok" : "todo";
 }

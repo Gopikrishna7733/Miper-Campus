@@ -7,7 +7,8 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     match /requests/{email} {
-      allow create: if request.resource.data.status == 'pending'
+      function valid() {
+        return request.resource.data.status == 'pending'
         && request.resource.data.accepted == true
         && request.resource.data.role in ['student','faculty']
         && request.resource.data.email == email
@@ -16,6 +17,9 @@ service cloud.firestore {
         && request.resource.data.mobile.matches('[6-9][0-9]{9}')
         && request.resource.data.get('collegeId', '') is string && request.resource.data.get('collegeId', '').size() <= 40
         && request.resource.data.keys().hasOnly(['role','email','name','mobile','extra','collegeId','accepted','status','createdAt','token']);
+      }
+      allow create: if valid();
+      allow update: if resource.data.status == 'rejected' && valid();
       allow read, update, delete: if isAdmin();
     }
     match /status/{token} {
@@ -41,6 +45,7 @@ service cloud.firestore {
     match /tickets/{id} {
       allow create: if request.auth != null
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) != true
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.type is string && request.resource.data.type.size() <= 60
@@ -82,9 +87,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /attendance/{id} {
+      function valid() {
+        let d = request.resource.data;
+        return d.owner == request.auth.uid
+          && id == d.classId + '_' + d.date + '_' + d.period
+          && get(/databases/$(database)/documents/classes/$(d.classId)).data.owner == request.auth.uid;
+      }
+      allow read: if isAdmin();
       allow get: if isFaculty() && (resource == null || resource.data.owner == request.auth.uid);
-      allow create: if isFaculty() && request.resource.data.owner == request.auth.uid;
-      allow update: if isFaculty() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow create: if isFaculty() && valid();
+      allow update: if isFaculty() && resource.data.owner == request.auth.uid && valid();
     }
   }
 }

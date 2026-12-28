@@ -15,7 +15,9 @@ body.admin.in{padding-right:264px}
   for (const node of panel.children) {
     const title = node.tagName === "H1" ? node.textContent : node.querySelector(":scope > h1")?.textContent;
     if (title === "Fact of the day") section = "fact";
+    else if (title === "Attendance links") section = "links";
     else if (title === "Allot classes") section = "classes";
+    else if (title === "Attendance records") section = "records";
     else if (title === "Pending requests") section = "pending";
     else if (title === "Find users") section = "users";
     else if (title === "Notice board") section = "notice";
@@ -30,7 +32,7 @@ body.admin.in{padding-right:264px}
     menu.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === button));
     menu.classList.remove("open");
   }
-  const items = [["📊 Overview", "stats"], ["📝 Pending requests", "pending"], ["📚 Allot classes", "classes"], ["🎓 Students", "users", "student"], ["🧑‍🏫 Faculty", "users", "faculty"], ["✉️ Student messages", "messages"], ["📢 Notice board", "notice"], ["💡 Fact of the day", "fact"]];
+  const items = [["📊 Overview", "stats"], ["📝 Pending requests", "pending"], ["📚 Allot classes", "classes"], ["🔗 Attendance links", "links"], ["✅ Attendance records", "records"], ["🎓 Students", "users", "student"], ["🧑‍🏫 Faculty", "users", "faculty"], ["✉️ Student messages", "messages"], ["📢 Notice board", "notice"], ["💡 Fact of the day", "fact"]];
   for (const [label, page, filter] of items) {
     const b = el("button", { type: "button", textContent: label });
     b.onclick = () => open(b, page, filter); menu.append(b);

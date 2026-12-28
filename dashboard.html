@@ -54,7 +54,7 @@ progress{accent-color:var(--a2)}
   <section class="msgs" id="msgs"><button id="back">← Messages</button><p>No messages yet.</p></section>
 </div>
 <main id="page"><h1 id="title"></h1><p id="hi"></p><p>This section is ready to be designed.</p></main>
-<script src="theme.js"></script>
+<script src="facts.js"></script><script src="theme.js"></script>
 <script type="module">
 import { auth, db, onAuthStateChanged, signOut, doc, getDoc } from "./firebase-config.js";
 const $ = id => document.getElementById(id), side = document.querySelector(".side"), menu = $("menu");
@@ -143,7 +143,13 @@ fold(innerWidth <= 640);
 side.addEventListener("transitionend", place);
 onAuthStateChanged(auth, async u => {
   if (!u) return location.replace("index.html");
-  const d = (await getDoc(doc(db, "users", u.uid))).data();
+  let d;
+  try { d = (await getDoc(doc(db, "users", u.uid))).data(); }
+  catch {
+    document.body.style.visibility = ""; $("hi").hidden = false;
+    $("hi").textContent = "Could not load your account. Check your internet, then refresh the page.";
+    return;
+  }
   if (!d || d.blocked) return signOut(auth);
   if (d.role === "faculty") return location.replace("faculty.html");
   document.body.style.visibility = "";

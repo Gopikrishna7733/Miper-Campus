@@ -13,15 +13,45 @@
 #allot textarea{border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:16px system-ui}
 #allot #cNew{background:var(--card);color:var(--text);border:1px solid var(--a2)}
 #cList td:last-child button:last-child{background:#a3232f;border-color:#a3232f;margin:0}
+#board{margin-top:22px}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.today article{padding:20px 22px;border-radius:20px;border:2px solid #d9b24a;background:linear-gradient(135deg,#17875f,#063524);color:#fff;box-shadow:0 12px 28px #0003}
+.today article+article{background:linear-gradient(135deg,#8c2a3f,#350a14)}
+.today h3{font-size:14px;color:#ffe27a;margin-bottom:10px}.today p{font:20px/1.45 Georgia,serif}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px;padding:6px;border:1px solid #b8892b;border-radius:30px;background:var(--card)}
+.pick button{flex:1;padding:11px 14px;border:0;border-radius:24px;background:none;color:var(--text);font-weight:700;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--a1);color:#fff;box-shadow:0 0 0 1px #d9b24a}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0;list-style:none}
+.cards li{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:4px solid var(--a2);border-radius:16px;background:var(--card);line-height:1.55;overflow-wrap:anywhere}
+.cards small{font-weight:700;color:var(--link)}
+.cards li.now{border-color:#d9b24a;box-shadow:0 0 0 2px #d9b24a,0 10px 24px #0002}
+#tips li{border-top-color:#8c2a3f}#tips small{color:inherit;opacity:.7}
+.addbar{display:grid;gap:10px;padding:16px;border:1px solid #d9b24a;border-radius:20px;background:var(--card)}
+.cards button{align-self:flex-start;margin-top:auto;padding:5px 12px;border:1px solid #a3232f;border-radius:20px;background:none;color:inherit;cursor:pointer}
+@keyframes pop{from{opacity:0;scale:.85;translate:0 16px}}
+@keyframes slide{from{opacity:0;translate:-24px 0}}
+#panel>*,dialog[open]{animation:rise .5s backwards}
+#panel h1{animation:slide .5s backwards}
+#stats div,.today article,.cards li{animation:pop .45s backwards}
+.grid tbody tr,#tickets p{animation:slide .4s backwards}
+.amenu button{animation:slide .4s backwards}
+#panel button,#stats div,.today article,.cards li,.amenu button{transition:translate .25s,box-shadow .25s,background-color .25s}
+#panel button:hover,#stats div:hover,.today article:hover,.cards li:hover{translate:0 -4px;box-shadow:0 10px 22px #0003}
+.amenu button:hover{translate:-5px 0}
 </style></head><body class="admin">
 <div class="gold" id="box"><form id="login"><h1>🛡️ Admin</h1><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><label><input type="checkbox" id="keep"> Remember me</label><button class="go">Log in</button></form></div>
 <div id="panel" style="width:min(1000px,100%)" hidden><div id="stats"></div>
-<h1>Fact of the day</h1><input id="factText" maxlength="200" placeholder="Type your own fact"><button class="go" id="postFact">Post</button> <button class="go" id="clearFact">Use daily facts</button><h1>Attendance links</h1><textarea id="links" rows="8" style="width:100%;padding:12px" placeholder="Paste the staff message with batch names and links"></textarea><button class="go" id="saveLinks">Save links</button><h1>Allot classes</h1><div id="allot" style="display:grid;gap:10px">
+<h1>Fact of the day</h1><div class="addbar"><select id="factFor" aria-label="Add to"><option value="facts">🎓 Student facts</option><option value="tips">🧑‍🏫 Faculty teaching tips</option></select><input id="factText" maxlength="200" placeholder="Type your own fact or tip"><div><button class="go" id="addFact">Add to list</button> <button class="go" id="showFact">Add and show now</button> <button class="go" id="clearFact">Use daily rotation</button></div></div>
+<div id="board">
+<div class="today"><article><h3>🎓 Students’ login page today</h3><p id="nowFact"></p></article><article><h3>🧑‍🏫 Faculty login page today</h3><p id="nowTip"></p></article></div>
+<div class="pick" role="group" aria-label="Choose a list"><button type="button" data-list="facts" aria-pressed="true">Student facts</button><button type="button" data-list="tips" aria-pressed="false">Faculty teaching tips</button></div>
+<ol class="cards" id="facts"></ol><ol class="cards" id="tips" hidden></ol>
+</div><h1>Attendance links</h1><textarea id="links" rows="8" style="width:100%;padding:12px" placeholder="Paste the staff message with batch names and links"></textarea><button class="go" id="saveLinks">Save links</button><h1>Allot classes</h1><div id="allot" style="display:grid;gap:10px">
 <select id="cFac" aria-label="Faculty"></select><select id="cCourse" aria-label="Course"><option>B.Pharm</option><option>Pharm.D</option><option>M.Pharm</option></select><select id="cYear" aria-label="Year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
 <select id="cTime" aria-label="Class or lab timing"><option value="">Select class/lab timing</option><option>09.30AM-10.50AM</option><option>11.10AM-12.30PM</option><option>01.30PM-02.50PM</option><option>03.10PM-04.30PM</option><option>09.30AM-12.30PM</option><option>01.30PM-04.30PM</option></select>
 <input id="cSection" placeholder="Section" maxlength="10"><input id="cSubject" placeholder="Subject" maxlength="80">
 <textarea id="cStudents" rows="8" style="padding:12px" placeholder="One student per line: Roll No, Name"></textarea>
-<button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
+<button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Attendance records</h1><div class="wrap"><table class="grid"><thead><tr><th>Date</th><th>Timing</th><th>Faculty</th><th>Class</th><th>Present</th><th>Absent Roll Nos</th></tr></thead><tbody id="aRows"></tbody></table></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
 <h1>Find users</h1>
 <select id="role"><option value="">All</option><option value="student">Students</option><option value="faculty">Faculty</option></select>
 <input id="find" type="search" placeholder="Search name, roll no, department or email">
@@ -30,12 +60,44 @@
 <p id="count"></p><button class="go" id="out">Log out</button></div>
 <p id="msg"></p>
 <script type="module">
-import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser, addDoc, deleteDoc } from "./firebase-config.js";
+import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser, addDoc, deleteDoc, arrayUnion, arrayRemove } from "./firebase-config.js";
 const $ = id => document.getElementById(id), say = t => $("msg").textContent = t;
 const maker = getAuth(initializeApp(config, "maker")); // creates users without logging the admin out
-let stop, stopUsers, stopClasses, users = [], classes = [], editing = "";
+let stopFact, stopCustom, current = "", currentTip = "", own = {}, stopRecords, records = [], stop, stopUsers, stopClasses, users = [], classes = [], editing = "";
 const facName = id => users.find(u => u.id === id)?.name ?? "Unknown faculty";
+const card = (label, text, now, i, remove) => {
+  const li = document.createElement("li");
+  li.append(Object.assign(document.createElement("small"), { textContent: now ? label + " · showing today" : label }), text);
+  if (remove) li.append(Object.assign(document.createElement("button"), { type: "button", textContent: "Remove", onclick: remove }));
+  li.className = now ? "now" : ""; li.style.animationDelay = Math.min(i, 20) * 40 + "ms"; return li;
+};
+function showFacts() {
+  const day = Math.floor((Date.now() + 19800000) / 864e5);
+  for (const [kind, built, pin, word, out] of [["facts", window.FACTS, current, "Fact", "nowFact"], ["tips", window.TIPS, currentTip, "Tip", "nowTip"]]) {
+    const mine = own[kind] ?? [], all = built.concat(mine), today = day % all.length, shown = pin || all[today];
+    $(out).textContent = shown;
+    $(kind).replaceChildren(...all.map((x, i) => card(`${word} ${i + 1}${i < built.length ? "" : " · added by you"}`, x, pin ? x === pin : i === today, i,
+      i < built.length ? null : () => confirm("Remove this from the list?") && removeFact(kind, x))));
+  }
+}
+async function removeFact(kind, text) {
+  try {
+    await setDoc(doc(db, "settings", "custom"), { [kind]: arrayRemove(text) }, { merge: true });
+    const field = kind === "facts" ? "text" : "tip";
+    if (text === (kind === "facts" ? current : currentTip)) await setDoc(doc(db, "settings", "fact"), { [field]: "" }, { merge: true });
+    say("Removed.");
+  } catch (e) { say(e.message); }
+}
+function showRecords() {
+  $("aRows").replaceChildren(...[...records].sort((a, b) => (b.date + b.period).localeCompare(a.date + a.period)).map(r => {
+    const tr = document.createElement("tr"), c = classes.find(x => x.id === r.classId);
+    for (const t of [r.date, r.period, facName(r.owner), c ? `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` : "Removed class", `${r.present.length} of ${r.present.length + r.absent.length}`, r.absent.join(", ") || "None"]) tr.insertCell().textContent = t;
+    return tr;
+  }));
+  if (!records.length) { const cell = $("aRows").insertRow().insertCell(); cell.colSpan = 6; cell.textContent = "No attendance saved yet."; }
+}
 function showClasses() {
+  showRecords();
   const chosen = $("cFac").value;
   $("cFac").replaceChildren(new Option("Select faculty", ""), ...users.filter(u => u.role === "faculty" && !u.blocked).map(u => new Option(u.name + " · " + u.extra, u.id)));
   $("cFac").value = chosen;
@@ -118,9 +180,26 @@ $("login").onsubmit = async e => {
   } catch { say("Login failed."); }
   busy(false);
 };
-const setFact = text => setDoc(doc(db, "settings", "fact"), { text }).then(() => say(text ? "Fact posted." : "Daily facts restored.")).catch(e => say(e.message));
-$("postFact").onclick = () => $("factText").value.trim() && setFact($("factText").value.trim());
-$("clearFact").onclick = () => setFact("");
+const openList = name => {
+  for (const x of document.querySelectorAll(".pick button")) {
+    x.setAttribute("aria-pressed", x.dataset.list === name); $(x.dataset.list).hidden = x.dataset.list !== name;
+  }
+};
+async function addFact(now) {
+  const text = $("factText").value.trim(), kind = $("factFor").value;
+  if (!text) return say("Type a fact or tip first.");
+  try {
+    if (!(kind === "facts" ? window.FACTS : window.TIPS).includes(text)) await setDoc(doc(db, "settings", "custom"), { [kind]: arrayUnion(text) }, { merge: true });
+    if (now) await setDoc(doc(db, "settings", "fact"), { [kind === "facts" ? "text" : "tip"]: text }, { merge: true });
+    $("factText").value = ""; openList(kind);
+    say(now ? "Added, and showing now." : "Added to the list.");
+  } catch (e) { say(e.message); }
+}
+$("addFact").onclick = () => addFact(false);
+$("showFact").onclick = () => addFact(true);
+$("clearFact").onclick = () => setDoc(doc(db, "settings", "fact"), { text: "", tip: "" }).then(() => say("Daily rotation restored.")).catch(e => say(e.message));
+for (const b of document.querySelectorAll(".pick button")) b.onclick = () => openList(b.dataset.list);
+showFacts();
 $("saveLinks").onclick = () => {
   const items = []; let name = "";
   for (const line of $("links").value.split("\n")) {
@@ -143,7 +222,7 @@ function stats() {
 }
 $("out").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  stop?.(); stopUsers?.(); stopClasses?.(); users = []; classes = []; show(); $("panel").hidden = true; $("box").hidden = !!u; rest();
+  stop?.(); stopUsers?.(); stopClasses?.(); stopRecords?.(); stopFact?.(); stopCustom?.(); current = currentTip = ""; own = {}; users = []; classes = []; records = []; show(); $("panel").hidden = true; $("box").hidden = !!u; rest();
   if (!u) return;
   const me = await getDoc(doc(db, "users", u.uid));
   if (me.data()?.role !== "admin") { say("Not an admin account."); return signOut(auth); }
@@ -152,6 +231,9 @@ onAuthStateChanged(auth, async u => {
   getDocs(query(collection(db, "requests"), where("status", "in", ["approved", "rejected"])))
     .then(s => Promise.all(s.docs.map(d => setDoc(doc(db, "status", d.data().email), { status: d.data().status }))))
     .catch(e => say("Could not update request statuses: " + e.message));
+  stopFact = onSnapshot(doc(db, "settings", "fact"), s => { current = s.data()?.text ?? ""; currentTip = s.data()?.tip ?? ""; showFacts(); }, e => say(e.message));
+  stopCustom = onSnapshot(doc(db, "settings", "custom"), s => { own = s.data() ?? {}; showFacts(); }, e => say(e.message));
+  stopRecords = onSnapshot(collection(db, "attendance"), s => { records = s.docs.map(d => d.data()); showRecords(); }, () => say("Could not load attendance. Publish the new Firestore rules."));
   stopClasses = onSnapshot(collection(db, "classes"), c => { classes = c.docs.map(d => ({ id: d.id, ...d.data() })); showClasses(); }, e => $("cNote").textContent = e.message);
   stopUsers = onSnapshot(collection(db, "users"), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); stats(); }, e => say(e.message));
   stop = onSnapshot(query(collection(db, "requests"), where("status", "==", "pending")), s => {
@@ -177,16 +259,22 @@ function row(r) {
   ok.onclick = async () => {
     ok.disabled = true;
     try {
-      const { user } = await createUserWithEmailAndPassword(maker, d.email, crypto.randomUUID() + "Aa1!");
       try {
-        await setDoc(doc(db, "users", user.uid), { role: d.role, name: d.name, email: d.email, mobile: d.mobile, extra: d.extra, ...(d.collegeId && { collegeId: d.collegeId }) });
-      } catch (err) { await deleteUser(user); throw err; }
+        const { user } = await createUserWithEmailAndPassword(maker, d.email, crypto.randomUUID() + "Aa1!");
+        try {
+          await setDoc(doc(db, "users", user.uid), { role: d.role, name: d.name, email: d.email, mobile: d.mobile, extra: d.extra, ...(d.collegeId && { collegeId: d.collegeId }) });
+        } catch (err) { await deleteUser(user); throw err; }
+      } catch (err) {
+        if (err.code !== "auth/email-already-in-use") throw err;
+        if (!users.some(u => u.email?.toLowerCase() === d.email && u.role === d.role)) throw new Error("This email has a login but no matching user record. Delete it in Firebase Authentication, then approve again.");
+      }
+      await sendPasswordResetEmail(auth, d.email);
       await mark("approved");
       await updateDoc(r.ref, { status: "approved" });
-      await sendPasswordResetEmail(auth, d.email);
-      await signOut(maker); say("Approved. A password link was emailed to " + d.email);
+      say("Approved. A password link was emailed to " + d.email);
     } catch (err) { say("Approval failed: " + err.message); ok.disabled = false; }
+    finally { await signOut(maker); }
   };
   box.insertCell().append(ok, no); return box;
 }
-</script><script src="ui.js"></script><script src="theme.js"></script><script type="module" src="notice.js"></script><script type="module" src="tickets.js"></script><script type="module" src="admin-menu.js"></script></body></html>
+</script><script src="facts.js"></script><script src="ui.js"></script><script src="theme.js"></script><script type="module" src="notice.js"></script><script type="module" src="tickets.js"></script><script type="module" src="admin-menu.js"></script></body></html>

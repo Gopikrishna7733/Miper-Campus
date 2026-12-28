@@ -32,11 +32,12 @@ const keys = ["mobile", "dob", "blood", "address", "parent", "parentMobile", "ab
 const facKeys = ["specialization", "joined", "experience", "pci", "publications", "events"];
 const canvas = box.querySelector("canvas"), pen = canvas.getContext("2d");
 let ref, photo = "", img, factText = "", loaded = false, loadError = "";
+let ownFacts = [];
 function view() {
   const name = q("#title").textContent, set = name === "Settings";
   box.hidden = !set; hole.hidden = set || name === "Dashboard";
   fact.hidden = name !== "Dashboard";
-  fact.textContent = "💡 " + (factText || "Fleming discovered penicillin in 1928.");
+  fact.textContent = "💡 " + (factText || window.FACTS.concat(ownFacts)[Math.floor((Date.now() + 19800000) / 864e5) % (window.FACTS.length + ownFacts.length)]);
 }
 new MutationObserver(view).observe(q("#title"), { childList: true });
 function showPhoto() {
@@ -133,6 +134,7 @@ onAuthStateChanged(auth, async u => {
   for (const k of ["designation", "qualification", ...facKeys]) el(k).closest("label").hidden = !fac;
   if (fac) facultySettings(me);
   onSnapshot(doc(db, "settings", "fact"), s => { factText = s.data()?.text ?? ""; view(); }, () => {});
+  onSnapshot(doc(db, "settings", "custom"), s => { ownFacts = s.data()?.facts ?? []; view(); }, () => {});
   try {
     const d = (await getDoc(ref)).data() ?? {};
     for (const k of facKeys) el(k).value = d[k] ?? "";

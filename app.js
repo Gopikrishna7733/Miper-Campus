@@ -126,4 +126,5 @@ $("#forgot").onclick = async e => {
   catch { msg.textContent = "Could not send the link. Check the email."; }
 };
 
-onSnapshot(doc(db, "settings", "fact"), s => { document.body.dataset.fact = s.data()?.text ?? ""; }, () => {});
+onSnapshot(doc(db, "settings", "fact"), s => { document.body.dataset.fact = s.data()?.text ?? ""; document.body.dataset.tip = s.data()?.tip ?? ""; }, () => {});
+onSnapshot(doc(db, "settings", "custom"), s => { document.body.dataset.custom = JSON.stringify(s.data() ?? {}); }, () => {});

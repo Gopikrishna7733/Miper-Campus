@@ -17,6 +17,7 @@ To check: search `profile.js` for `sscSchool`, and `admin.html` for `achievement
 |---|---|---|
 | `index.html` | Students, faculty | Log in, ask for an account, reset password |
 | `dashboard.html` | Students, faculty | Menu, dashboard, settings and profile |
+| `faculty.html` | Faculty | Classes, attendance, settings |
 | `admin.html` | Admin | Approve requests, manage users, post notices |
 
 ## 2. All files
@@ -33,6 +34,7 @@ To check: search `profile.js` for `sscSchool`, and `admin.html` for `achievement
 | `admin-menu.js` | admin | Admin side menu |
 | `tickets.js` | admin | Messages from users: reply, resolve, delete |
 | `notice.js` | all three | Admin: notice box. Others: scrolling notice |
+| `facts.js` | index, admin, dashboard, faculty | Built-in student facts and faculty teaching tips |
 | `ui.js` | index, admin | College header, show password, floating labels, daily fact |
 | `theme.js` | all three | Six colour themes |
 | `style.css` | all three | Common styles |
@@ -77,6 +79,9 @@ The user edits in Settings and clicks **Save**. `profile.js` saves profile field
 | `tickets` | Messages to admin and replies | Users create; admin replies and deletes |
 | `settings` | Fact of the day | Admin |
 | `site` | Notice text | Admin |
+| `classes` | Allotted classes and students | Admin |
+| `attendance` | Present and absent Roll Nos | Faculty, for their own classes; admin reads |
+| `private` | Attendance sheet links | Admin |
 
 The owner and admin can read `profiles`, `extras` and their `tickets`.
 
@@ -95,7 +100,7 @@ The owner and admin can read `profiles`, `extras` and their `tickets`.
 | Sidebar menu names | `dashboard.html`, `groups` and `subs` |
 | Profile fields | `profile.js` (form and `keys`), `firestore.rules`, `admin.html` |
 | Departments | `index.html` (both lists) |
-| Daily facts and teaching tips | `ui.js` |
+| Daily facts and teaching tips | Admin → Fact of the day, or `facts.js` |
 | Themes | `theme.js` (names) and `style.css` (colours) |
 | Admin email | `firestore.rules` |
 | Firebase project | `firebase-config.js` |

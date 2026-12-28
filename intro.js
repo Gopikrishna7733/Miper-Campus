@@ -1,6 +1,6 @@
 (() => {
   let seen; try { seen = sessionStorage.getItem("intro"); sessionStorage.setItem("intro", "1"); } catch {}
-  const target = document.querySelector(".brand img");
+  const target = document.querySelector(document.body.classList.contains("home") ? ".lp-logo" : ".brand img");
   if (seen || !target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = document.createElement("div");
   box.id = "intro";

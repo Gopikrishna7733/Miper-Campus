@@ -83,7 +83,7 @@ body.tooling #empty{display:none}
     <button id="saveAtt">Save attendance</button><p id="attNote" role="status"></p>
   </div>
 </main>
-<script src="theme.js"></script>
+<script src="facts.js"></script><script src="theme.js"></script>
 <script type="module">
 import { auth, db, onAuthStateChanged, signOut, doc, getDoc, onSnapshot } from "./firebase-config.js";
 const $ = id => document.getElementById(id), menu = $("menu");
@@ -124,12 +124,21 @@ syncNight();
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => menu.querySelector(`[data-tip="${b.dataset.go}"]`).click());
 $("out").onclick = () => signOut(auth);
 select(menu.firstElementChild);
-const TIPS = ["State the learning outcomes at the start of each class.", "Ask students to recall the last lesson before starting a new one.", "Short, frequent quizzes strengthen long-term memory.", "Pause after a question so that more students can think and answer.", "Teach in short segments, each followed by a quick activity.", "Link every drug mechanism to a real patient case.", "Work through one solved example before asking students to try.", "Give feedback soon, and say how to improve.", "Ask “why” and “how” questions to build deeper understanding.", "End class with a one-minute paper on the main point learned."];
-$("tip").textContent = TIPS[Math.floor((Date.now() + 19800000) / 864e5) % TIPS.length]; // changes at midnight IST
+let ownTips = [], pinned = "";
+const showTip = () => { const all = window.TIPS.concat(ownTips); $("tip").textContent = pinned || all[Math.floor((Date.now() + 19800000) / 864e5) % all.length]; };
+showTip();
+onSnapshot(doc(db, "settings", "fact"), s => { pinned = s.data()?.tip ?? ""; showTip(); }, () => {});
+onSnapshot(doc(db, "settings", "custom"), s => { ownTips = s.data()?.tips ?? []; showTip(); }, () => {});
 onSnapshot(doc(db, "site", "notice"), n => $("notice").textContent = n.data()?.text || "No notices now.", () => {});
 onAuthStateChanged(auth, async u => {
   if (!u) return location.replace("index.html");
-  const d = (await getDoc(doc(db, "users", u.uid))).data();
+  let d;
+  try { d = (await getDoc(doc(db, "users", u.uid))).data(); }
+  catch {
+    document.body.style.visibility = ""; $("hi").hidden = false;
+    $("hi").textContent = "Could not load your account. Check your internet, then refresh the page.";
+    return;
+  }
   if (!d || d.blocked) return signOut(auth);
   if (d.role !== "faculty") return location.replace("dashboard.html");
   $("name").textContent = d.name; $("role").textContent = d.role;
