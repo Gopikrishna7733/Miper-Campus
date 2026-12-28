@@ -88,8 +88,9 @@ async function removeFact(kind, text) {
     say("Removed.");
   } catch (e) { say(e.message); }
 }
+const mins = t => { const [, h = 0, m = 0, ap] = String(t).match(/(\d+)\.(\d+)(AM|PM)/) ?? []; return (h % 12 + (ap === "PM" ? 12 : 0)) * 60 + +m; };
 function showRecords() {
-  $("aRows").replaceChildren(...[...records].sort((a, b) => (b.date + b.period).localeCompare(a.date + a.period)).map(r => {
+  $("aRows").replaceChildren(...[...records].sort((a, b) => b.date.localeCompare(a.date) || mins(b.period) - mins(a.period)).map(r => {
     const tr = document.createElement("tr"), c = classes.find(x => x.id === r.classId);
     for (const t of [r.date, r.period, facName(r.owner), c ? `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` : "Removed class", `${r.present.length} of ${r.present.length + r.absent.length}`, r.absent.join(", ") || "None"]) tr.insertCell().textContent = t;
     return tr;
@@ -250,7 +251,8 @@ function row(r) {
   ok.textContent = "Approve"; no.textContent = "Reject"; no.className = "no";
   const mark = async status => {
     await setDoc(doc(db, "status", d.email), { status }); // looked up by email on the login page
-    if (d.token) await updateDoc(doc(db, "status", d.token), { status });
+    // a missing or made-up token must not block Approve or Reject
+    if (/^[0-9a-f-]{36}$/.test(d.token)) await updateDoc(doc(db, "status", d.token), { status }).catch(() => {});
   };
   no.onclick = async () => {
     try { await mark("rejected"); await updateDoc(r.ref, { status: "rejected" }); }

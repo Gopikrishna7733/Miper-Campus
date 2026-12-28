@@ -148,7 +148,11 @@ onAuthStateChanged(auth, async u => {
 const dirty = new Set();
 const bar = el("div", { className: "dirtybar", hidden: true }), yes = el("button", { className: "go", textContent: "Save" }), no = el("button", { type: "button", textContent: "Discard" });
 bar.append("Unsaved changes", yes, no); document.body.append(bar);
-const paint = () => bar.hidden = !dirty.size || q("#title").textContent !== "Settings";
+const paint = () => {
+  document.body.dataset.dirty = dirty.size ? "1" : ""; // theme.js asks before logging out
+  bar.hidden = !dirty.size || q("#title").textContent !== "Settings";
+};
+document.addEventListener("discard", () => { dirty.clear(); paint(); });
 new MutationObserver(paint).observe(q("#title"), { childList: true });
 yes.onclick = () => { if (dirty.has("profile")) q('.set [data-do="save"]').click(); if (dirty.has("extra")) saveBtn.click(); };
 no.onclick = () => { if (!confirm("Discard your changes? The page will reload.")) return; dirty.clear(); location.reload(); };

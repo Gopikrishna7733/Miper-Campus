@@ -33,7 +33,7 @@ To check: search `profile.js` for `sscSchool`, and `admin.html` for `achievement
 | `admin.html` | — | Admin login, request and user tables, approve, reject, block, view profile |
 | `admin-menu.js` | admin | Admin side menu |
 | `tickets.js` | admin | Messages from users: reply, resolve, delete |
-| `notice.js` | all three | Admin: notice box. Others: scrolling notice |
+| `notice.js` | index, dashboard, admin | Admin: notice box. Others: scrolling notice (`faculty.html` shows the notice itself) |
 | `facts.js` | index, admin, dashboard, faculty | Built-in student facts and faculty teaching tips |
 | `ui.js` | index, admin | College header, show password, floating labels, daily fact |
 | `theme.js` | all three | Six colour themes |
@@ -92,6 +92,15 @@ The owner and admin can read `profiles`, `extras` and their `tickets`.
 3. For the admin: create the login in Authentication, then add `users/{that user's UID}` with `role: "admin"`. The email must match the one in `firestore.rules`.
 4. Keep all files in one folder.
 5. In VS Code, open `index.html` with **Live Server**. Double-clicking the file will not work.
+
+### App Check (optional, against spam requests)
+
+1. In Google Cloud Console, create a reCAPTCHA Enterprise website key for your domain.
+2. In Firebase → App Check, register the web app with that key.
+3. Paste the key into `SITE_KEY` in `firebase-config.js` and upload the file.
+4. Check the App Check metrics, then turn on enforcement for Firestore.
+
+Once enforced, `localhost` (Live Server) needs a debug token.
 
 ## 6. Where to change things
 

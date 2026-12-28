@@ -25,6 +25,9 @@ service cloud.firestore {
     match /status/{token} {
       allow get: if true;
       allow create: if request.resource.data.keys().hasOnly(['status']) && request.resource.data.status == 'pending';
+      allow update: if resource.data.status in ['pending','rejected']
+        && request.resource.data.keys().hasOnly(['status'])
+        && request.resource.data.status == 'pending';
       allow write: if isAdmin();
     }
     match /profiles/{uid} {
@@ -94,9 +97,10 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/classes/$(d.classId)).data.owner == request.auth.uid;
       }
       allow read: if isAdmin();
-      allow get: if isFaculty() && (resource == null || resource.data.owner == request.auth.uid);
+      allow get: if isFaculty() && (resource == null
+        || get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.owner == request.auth.uid);
       allow create: if isFaculty() && valid();
-      allow update: if isFaculty() && resource.data.owner == request.auth.uid && valid();
+      allow update: if isFaculty() && valid();
     }
   }
 }

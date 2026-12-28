@@ -114,6 +114,8 @@ signup.onsubmit = async e => {
     batch.set(doc(db, "requests", email), { role, email, token, name: v.name.value.trim(), mobile: v.mobile.value, extra: role === "faculty" ? v.dept.value : v.extra.value.trim(), ...(role === "faculty" && { collegeId: v.scid.value.trim() }), accepted: true, status: "pending", createdAt: serverTimestamp() });
     batch.set(doc(db, "status", token), { status: "pending" });
     await batch.commit();
+    // clears an old "rejected" shown for this email; refused harmlessly if there is nothing to clear
+    await setDoc(doc(db, "status", email), { status: "pending" }).catch(() => {});
     signup.reset(); msg.textContent = "Details submitted. Please wait until the admin creates your campus account.";
   } catch (err) { msg.textContent = err.code === "permission-denied" ? "Could not submit. This Gmail may already have a request. Contact the admin." : "Could not submit. Check your internet and try again."; }
   busy(signup, false);
@@ -128,3 +130,12 @@ $("#forgot").onclick = async e => {
 
 onSnapshot(doc(db, "settings", "fact"), s => { document.body.dataset.fact = s.data()?.text ?? ""; document.body.dataset.tip = s.data()?.tip ?? ""; }, () => {});
 onSnapshot(doc(db, "settings", "custom"), s => { document.body.dataset.custom = JSON.stringify(s.data() ?? {}); }, () => {});
+
+// already signed in ("Remember me"): go straight to the right page
+auth.authStateReady().then(async () => {
+  const u = auth.currentUser;
+  if (!u) return;
+  const d = (await getDoc(doc(db, "users", u.uid))).data();
+  const page = { student: "dashboard.html", faculty: "faculty.html" }[d?.role];
+  if (page && !d.blocked) location.replace(page);
+}).catch(() => {});

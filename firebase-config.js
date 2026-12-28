@@ -1,4 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app-check.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 export * from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -15,5 +16,10 @@ export const config = {
   measurementId: "G-SLW8E3YTNH"
 };
 export const app = initializeApp(config);
+// App Check: paste your reCAPTCHA Enterprise site key between the quotes. Empty = off.
+const SITE_KEY = "";
+if (SITE_KEY) {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
 export const auth = getAuth(app);
 export const db = getFirestore(app);

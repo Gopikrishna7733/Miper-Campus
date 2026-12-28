@@ -226,10 +226,11 @@ onAuthStateChanged(auth, u => {
     if (items.length) $("links").replaceChildren(...items.map(i => Object.assign(document.createElement("a"), { href: i.url, target: "_blank", rel: "noopener", textContent: i.name + " ↗" })));
   }).catch(() => $("links").textContent = "Could not load the links. Publish the new Firestore rules.");
   stop = onSnapshot(query(collection(db, "classes"), where("owner", "==", u.uid)), snap => {
+    const chosen = $("aclass").value, before = JSON.stringify(classes.get(chosen)?.students);
     classes = new Map(snap.docs.map(d => [d.id, d.data()]));
-    const chosen = $("aclass").value;
     showClasses(); fill($("aclass"), "Select class");
     if (!chosen || !classes.has(chosen)) load();
+    else if (before !== JSON.stringify(classes.get(chosen).students)) load().then(() => $("attNote").textContent = "The class list changed. Check the ticks again before saving.");
   }, () => $("classNote").textContent = "Could not load classes. Publish the new Firestore rules.");
 });
 </script></body></html>

@@ -30,7 +30,12 @@ apply(saved);
 // log out animation: a circle spreads from the button, then the real log out runs
 addEventListener("click", e => {
   const b = e.target.closest?.('#out, [data-do="logout"]');
-  if (!b || b.dataset.ready || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!b || b.dataset.ready) return;
+  if (document.body.dataset.dirty) {
+    if (!confirm("You have unsaved changes. Log out anyway?")) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    document.dispatchEvent(new Event("discard"));
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (document.querySelector("#bye")) return; // already running
   const r = b.getBoundingClientRect(), at = `${r.x + r.width / 2}px ${r.y + r.height / 2}px`;
