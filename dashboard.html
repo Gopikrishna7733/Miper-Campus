@@ -25,7 +25,6 @@ body.dash.mini{padding-left:104px}
 main{width:min(900px,100%);align-self:center;padding:28px;border-radius:22px;border:1px solid #d9b24a88;background:color-mix(in srgb,var(--card) 80%,transparent)}
 main p{margin-top:8px;opacity:.75}
 .ticker{align-self:center;flex:none}
-@media(max-width:640px){body.dash,body.dash.mini{padding:76px 12px 12px 90px}.side{left:8px;top:8px;bottom:8px}}
 .who2{padding-bottom:10px;border-bottom:1px solid var(--line)}
 .set{display:grid;gap:16px;margin-top:14px}.set section{padding:16px;border:1px solid var(--line);border-radius:16px}.set h2{font-size:18px;margin-bottom:10px}
 .set .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.set label.f{flex-direction:column;gap:4px}.set label{margin:6px 0}
@@ -45,7 +44,20 @@ main{min-height:calc(100vh - 170px);overflow:clip}
 progress{accent-color:var(--a2)}
 .set input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;border-radius:20px;background:#8888 radial-gradient(circle,#fff 7px,#0000 8px) left/22px no-repeat;cursor:pointer;transition:background-position .3s,background-color .3s}.set input[type=checkbox]:checked{background-color:var(--a2);background-position:right}.set label:has(>[type=checkbox]){align-items:center;font-size:15px}
 .savebar.solo{justify-content:flex-end;margin:0;border:0;background:none;padding:0}
+.mbar,#shade{display:none}
+@media(max-width:640px){
+body.dash,body.dash.mini{padding:68px 10px 16px}
+.mbar{display:flex;align-items:center;gap:12px;position:fixed;z-index:12;left:0;right:0;top:0;height:60px;padding:0 10px;background:var(--card);border-bottom:1px solid #d9b24a}
+.mbar button{width:42px;height:42px;border:1px solid #d9b24a;border-radius:12px;background:var(--field);color:var(--text);font-size:22px}.mbar b{font:700 18px Georgia,serif}
+.themes{top:8px;right:10px}
+.side{left:8px;top:8px;bottom:8px;width:min(280px,calc(100vw - 56px));z-index:25;background:var(--card);translate:calc(-100% - 20px) 0;visibility:hidden;transition:translate .35s,visibility .35s}
+.side.show{translate:0 0;visibility:visible}
+#shade.show{display:block;position:fixed;inset:0;z-index:24;background:#0007}
+main{padding:16px}.set section{padding:12px}.savebar{margin:12px -12px -12px}
+.set summary .count{float:none;display:block;margin-left:22px;font-weight:400}
+}
 </style></head><body class="dash" style="visibility:hidden">
+<div class="mbar"><button type="button" id="open" aria-label="Open menu">☰</button><b>MIPER</b></div><div id="shade"></div>
 <div class="side" role="navigation" aria-label="Main menu">
   <div class="top"><img src="logo.png" alt=""><b>MIPER</b><button id="fold" aria-label="Open or close menu"></button></div>
   <div class="who2"><span class="avatar" id="av"></span><div><span id="name">Loading…</span><small id="role"></small></div><button id="out" aria-label="Log out" title="Log out"></button></div>
@@ -134,12 +146,21 @@ const syncNight = () => $("night").setAttribute("aria-checked", !["light", "teal
 new MutationObserver(syncNight).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 syncNight();
 $("out").innerHTML = icon("M9 4H5v16h4M15 8l4 4-4 4M19 12H9");
-$("fold").onclick = () => fold(!side.classList.contains("rail"));
+const phone = matchMedia("(max-width:640px)");
+const drawer = on => { side.classList.toggle("show", on); $("shade").classList.toggle("show", on); };
+$("open").onclick = () => { drawer(true); place(); };
+$("shade").onclick = () => drawer(false);
+$("fold").onclick = () => phone.matches ? drawer(false) : fold(!side.classList.contains("rail"));
+menu.addEventListener("click", e => { // on a phone the menu closes once a page is chosen
+  const b = e.target.closest("button");
+  if (phone.matches && b && b !== parentBtn && b.id !== "night" && b.dataset.tip !== "Messages") drawer(false);
+});
+phone.onchange = () => { drawer(false); fold(false); };
 $("search").oninput = filter;
 $("back").onclick = () => $("msgs").classList.remove("open");
 $("out").onclick = () => signOut(auth);
 select(menu.querySelector("button"));
-fold(innerWidth <= 640);
+fold(false);
 side.addEventListener("transitionend", place);
 onAuthStateChanged(auth, async u => {
   if (!u) return location.replace("index.html");

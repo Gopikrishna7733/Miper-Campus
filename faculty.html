@@ -60,6 +60,15 @@ body.fac .daily{display:none}
 #roll-list label{align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}#roll-list input{width:20px;height:20px;accent-color:var(--a2)}
 body.tooling #empty{display:none}
 #links a{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--a2);border-radius:8px;text-decoration:none;color:var(--text);font-size:14px}#links a:hover{background:var(--bg1)}
+@media(max-width:640px){
+body.fac .themes{position:absolute;top:10px;right:10px}.themes .burger{width:40px;height:40px}
+.bar{gap:8px;padding:10px 60px 6px 10px}.bar img{width:36px;height:36px}
+#night,#out{white-space:nowrap}
+#menu{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 8px 0}
+#menu::-webkit-scrollbar{display:none}
+#menu button{flex:0 0 auto;min-width:78px}
+body.fac{gap:12px}
+}
 </style></head><body class="fac" style="visibility:hidden">
 <header>
   <div class="bar"><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
@@ -108,6 +117,7 @@ function place() {
 new ResizeObserver(place).observe(menu); // also runs when the page first appears
 function select(b) {
   menu.querySelectorAll("button").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "page"); place();
+  menu.scrollTo({ left: b.offsetLeft - (menu.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); // keep the chosen tab in view
   const name = b.dataset.tip, first = name === "Dashboard", changed = name !== $("title").textContent;
   const tabs = [...menu.querySelectorAll("[data-tip]")], way = tabs.indexOf(b) > tabs.findIndex(t => t.dataset.tip === $("title").textContent) ? 1 : -1;
   if (changed && !document.body.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -117,7 +127,7 @@ function select(b) {
 }
 menu.querySelectorAll("[data-tip]").forEach(b => b.addEventListener("click", () => select(b)));
 const isNight = () => !["light", "teal"].includes(document.documentElement.dataset.theme);
-const syncNight = () => { $("night").setAttribute("aria-checked", isNight()); $("night").textContent = isNight() ? "☀️ Day mode" : "🌙 Night mode"; };
+const syncNight = () => { $("night").setAttribute("aria-checked", isNight()); $("night").innerHTML = isNight() ? "☀️<span> Day mode</span>" : "🌙<span> Night mode</span>"; $("night").ariaLabel = isNight() ? "Day mode" : "Night mode"; };
 $("night").onclick = () => document.querySelector(`.themes [data-name=${isNight() ? "light" : "dark"}]`).click();
 new MutationObserver(syncNight).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 syncNight();
