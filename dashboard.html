@@ -76,7 +76,7 @@ main{padding:16px}.set section{padding:12px}.savebar{margin:12px -12px -12px}
 import { auth, db, onAuthStateChanged, signOut, doc, getDoc } from "./firebase-config.js";
 const $ = id => document.getElementById(id), side = document.querySelector(".side"), menu = $("menu");
 const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-const I = {
+const I = { "My Attendance": "M4 4h16v16H4zM8 12l3 3 5-6",
   Dashboard: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   Activity: "M13 3 5 14h6l-1 7 8-11h-6z",
   "Study Materials": "M4 5a3 3 0 0 1 3-2h13v15H7a3 3 0 0 0-3 3z",
@@ -88,7 +88,7 @@ const I = {
   "Night mode": "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"
 };
 // rename or reorder the tabs here
-const groups = [["Main", ["Dashboard", "Activity", "Study Materials", "Schedule"]], ["Workspace", ["Messages", "Projects", "Reports"]], ["", ["Settings", "Night mode"]]];
+const groups = [["Main", ["Dashboard", "My Attendance", "Activity", "Study Materials", "Schedule"]], ["Workspace", ["Messages", "Projects", "Reports"]], ["", ["Settings", "Night mode"]]];
 const subs = ["Lab Records", "Assignments", "Seminars"];
 const button = (name, parent) => {
   const b = parent.appendChild(document.createElement("button"));
@@ -198,4 +198,4 @@ onAuthStateChanged(auth, async u => {
   $("av").textContent = d.name.charAt(0).toUpperCase();
   $("hi").textContent = `Welcome, ${d.name}`;
 });
-</script><script type="module" src="notice.js"></script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script></body></html>
+</script><script type="module" src="notice.js"></script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script><script type="module">import { mountStudent } from "./attendance.js"; mountStudent();</script></body></html>

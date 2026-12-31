@@ -27,6 +27,8 @@
 .cards li.now{border-color:#d9b24a;box-shadow:0 0 0 2px #d9b24a,0 10px 24px #0002}
 #tips li{border-top-color:#8c2a3f}#tips small{color:inherit;opacity:.7}
 .addbar{display:grid;gap:10px;padding:16px;border:1px solid #d9b24a;border-radius:20px;background:var(--card)}
+.cards .use{background:var(--a1);border-color:#d9b24a;color:#fff;font-weight:700;padding:8px 16px}
+.cards .use+button{margin-top:0}
 .cards button{align-self:flex-start;margin-top:auto;padding:5px 12px;border:1px solid #a3232f;border-radius:20px;background:none;color:inherit;cursor:pointer}
 @keyframes pop{from{opacity:0;scale:.85;translate:0 16px}}
 @keyframes slide{from{opacity:0;translate:-24px 0}}
@@ -41,17 +43,17 @@
 </style></head><body class="admin">
 <div class="gold" id="box"><form id="login"><h1>🛡️ Admin</h1><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><label><input type="checkbox" id="keep"> Remember me</label><button class="go">Log in</button></form></div>
 <div id="panel" style="width:min(1000px,100%)" hidden><div id="stats"></div>
-<h1>Fact of the day</h1><div class="addbar"><select id="factFor" aria-label="Add to"><option value="facts">🎓 Student facts</option><option value="tips">🧑‍🏫 Faculty teaching tips</option></select><input id="factText" maxlength="200" placeholder="Type your own fact or tip"><div><button class="go" id="addFact">Add to list</button> <button class="go" id="showFact">Add and show now</button> <button class="go" id="clearFact">Use daily rotation</button></div></div>
+<h1>Fact of the day</h1><div class="addbar"><select id="factFor" aria-label="Add to"><option value="facts">🎓 Student facts</option><option value="tips">🧑‍🏫 Faculty teaching tips</option></select><input id="factText" maxlength="200" placeholder="Type your own fact or tip"><div><button class="go" id="addFact">Add to list</button> <button class="go" id="showFact">Add and show today</button> <button class="go" id="clearFact">Use daily rotation</button></div></div>
 <div id="board">
 <div class="today"><article><h3>🎓 Students’ login page today</h3><p id="nowFact"></p></article><article><h3>🧑‍🏫 Faculty login page today</h3><p id="nowTip"></p></article></div>
 <div class="pick" role="group" aria-label="Choose a list"><button type="button" data-list="facts" aria-pressed="true">Student facts</button><button type="button" data-list="tips" aria-pressed="false">Faculty teaching tips</button></div>
 <ol class="cards" id="facts"></ol><ol class="cards" id="tips" hidden></ol>
 </div><h1>Attendance links</h1><textarea id="links" rows="8" style="width:100%;padding:12px" placeholder="Paste the staff message with batch names and links"></textarea><button class="go" id="saveLinks">Save links</button><h1>Allot classes</h1><div id="allot" style="display:grid;gap:10px">
 <select id="cFac" aria-label="Faculty"></select><select id="cCourse" aria-label="Course"><option>B.Pharm</option><option>Pharm.D</option><option>M.Pharm</option></select><select id="cYear" aria-label="Year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
-<select id="cTime" aria-label="Class or lab timing"><option value="">Select class/lab timing</option><option>09.30AM-10.50AM</option><option>11.10AM-12.30PM</option><option>01.30PM-02.50PM</option><option>03.10PM-04.30PM</option><option>09.30AM-12.30PM</option><option>01.30PM-04.30PM</option></select>
+<select id="cTime" aria-label="Class or lab timing"><option value="">Select class/lab timing</option><option>09.30AM-10.50AM</option><option>11.10AM-12.30PM</option><option>01.30PM-02.50PM</option><option>03.10PM-04.30PM</option><option>09.30AM-12.30PM</option><option>01.30PM-04.30PM</option></select><input id="cDate" type="date" aria-label="Date of allotment" title="Date of allotment">
 <input id="cSection" placeholder="Section" maxlength="10"><input id="cSubject" placeholder="Subject" maxlength="80">
-<textarea id="cStudents" rows="8" style="padding:12px" placeholder="One student per line: Roll No, Name"></textarea>
-<button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Attendance records</h1><div class="wrap"><table class="grid"><thead><tr><th>Date</th><th>Timing</th><th>Faculty</th><th>Class</th><th>Present</th><th>Absent Roll Nos</th></tr></thead><tbody id="aRows"></tbody></table></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
+<textarea id="cStudents" rows="8" style="padding:12px" placeholder="One student per line: Roll No and Name (you can paste from Excel)"></textarea>
+<button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><select id="cClass" aria-label="Class"><option value="">All classes</option></select><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Attendance records</h1><select id="aClass" aria-label="Class"><option value="">All classes</option></select><div class="wrap"><table class="grid"><thead><tr><th>Date</th><th>Timing</th><th>Faculty</th><th>Class</th><th>Present</th><th>Absent Roll Nos</th></tr></thead><tbody id="aRows"></tbody></table></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
 <h1>Find users</h1>
 <select id="role"><option value="">All</option><option value="student">Students</option><option value="faculty">Faculty</option></select>
 <input id="find" type="search" placeholder="Search name, roll no, department or email">
@@ -60,24 +62,35 @@
 <p id="count"></p><button class="go" id="out">Log out</button></div>
 <p id="msg"></p>
 <script type="module">
+import { register } from "./attendance.js";
 import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser, addDoc, deleteDoc, arrayUnion, arrayRemove } from "./firebase-config.js";
 const $ = id => document.getElementById(id), say = t => $("msg").textContent = t;
 const maker = getAuth(initializeApp(config, "maker")); // creates users without logging the admin out
 let stopFact, stopCustom, current = "", currentTip = "", own = {}, stopRecords, records = [], stop, stopUsers, stopClasses, users = [], classes = [], editing = "";
+const CLASSES = [["B.Pharm", 4], ["Pharm.D", 6], ["M.Pharm", 2]].flatMap(([course, years]) => Array.from({ length: years }, (_, i) => [`${course}|${i + 1}`, `${course} · Year ${i + 1}`]));
+const inClass = (c, k) => !k || `${c?.course}|${c?.year}` === k;
+for (const id of ["cClass", "aClass"]) $(id).append(...CLASSES.map(([v, t]) => new Option(t, v)));
+$("cClass").onchange = () => showClasses();
+$("aClass").onchange = () => showRecords();
 const facName = id => users.find(u => u.id === id)?.name ?? "Unknown faculty";
-const card = (label, text, now, i, remove) => {
+const card = (label, text, now, i, remove, use) => {
   const li = document.createElement("li");
   li.append(Object.assign(document.createElement("small"), { textContent: now ? label + " · showing today" : label }), text);
   if (remove) li.append(Object.assign(document.createElement("button"), { type: "button", textContent: "Remove", onclick: remove }));
+  if (use) li.querySelector("small").nextSibling.after(use); // sits under the text
   li.className = now ? "now" : ""; li.style.animationDelay = Math.min(i, 20) * 40 + "ms"; return li;
 };
+// pick one item for today only; automatic rotation returns at midnight (IST)
+const istDay = () => Math.floor((Date.now() + 19800000) / 864e5);
+const showToday = (kind, text) => setDoc(doc(db, "settings", "fact"), kind === "facts" ? { text, textDay: istDay() } : { tip: text, tipDay: istDay() }, { merge: true });
 function showFacts() {
   const day = Math.floor((Date.now() + 19800000) / 864e5);
   for (const [kind, built, pin, word, out] of [["facts", window.FACTS, current, "Fact", "nowFact"], ["tips", window.TIPS, currentTip, "Tip", "nowTip"]]) {
     const mine = own[kind] ?? [], all = built.concat(mine), today = day % all.length, shown = pin || all[today];
     $(out).textContent = shown;
     $(kind).replaceChildren(...all.map((x, i) => card(`${word} ${i + 1}${i < built.length ? "" : " · added by you"}`, x, pin ? x === pin : i === today, i,
-      i < built.length ? null : () => confirm("Remove this from the list?") && removeFact(kind, x))));
+      i < built.length ? null : () => confirm("Remove this from the list?") && removeFact(kind, x),
+      Object.assign(document.createElement("button"), { type: "button", className: "use", textContent: pin === x ? "Undo: use automatic" : "Show today", onclick: () => showToday(kind, pin === x ? "" : x).then(() => say(pin === x ? "Automatic rotation restored." : "Showing today."), e => say(e.message)) }))));
   }
 }
 async function removeFact(kind, text) {
@@ -89,38 +102,51 @@ async function removeFact(kind, text) {
   } catch (e) { say(e.message); }
 }
 const mins = t => { const [, h = 0, m = 0, ap] = String(t).match(/(\d+)\.(\d+)(AM|PM)/) ?? []; return (h % 12 + (ap === "PM" ? 12 : 0)) * 60 + +m; };
+const eligBox = document.createElement("div");
+[...document.querySelector("#panel").children].find(n => n.contains(document.querySelector("#aRows"))).append(eligBox);
+function showEligibility() {
+  const h = document.createElement("h2"); h.textContent = "Student eligibility, all subjects (80%)";
+  eligBox.replaceChildren(h, register(records, new Map(classes.flatMap(c => c.students.map(l => [l.split(",")[0].trim().toUpperCase(), l.slice(l.indexOf(",") + 1).trim()])))));
+}
 function showRecords() {
-  $("aRows").replaceChildren(...[...records].sort((a, b) => b.date.localeCompare(a.date) || mins(b.period) - mins(a.period)).map(r => {
+  const list = records.filter(r => inClass(classes.find(x => x.id === r.classId), $("aClass").value));
+  $("aRows").replaceChildren(...[...list].sort((a, b) => b.date.localeCompare(a.date) || mins(b.period) - mins(a.period)).map(r => {
     const tr = document.createElement("tr"), c = classes.find(x => x.id === r.classId);
     for (const t of [r.date, r.period, facName(r.owner), c ? `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` : "Removed class", `${r.present.length} of ${r.present.length + r.absent.length}`, r.absent.join(", ") || "None"]) tr.insertCell().textContent = t;
     return tr;
   }));
-  if (!records.length) { const cell = $("aRows").insertRow().insertCell(); cell.colSpan = 6; cell.textContent = "No attendance saved yet."; }
+  if (!list.length) { const cell = $("aRows").insertRow().insertCell(); cell.colSpan = 6; cell.textContent = $("aClass").value ? "No attendance saved for this class." : "No attendance saved yet."; }
 }
 function showClasses() {
   showRecords();
   const chosen = $("cFac").value;
   $("cFac").replaceChildren(new Option("Select faculty", ""), ...users.filter(u => u.role === "faculty" && !u.blocked).map(u => new Option(u.name + " · " + u.extra, u.id)));
   $("cFac").value = chosen;
-  $("cRows").replaceChildren(...classes.map(c => {
+  const shown = classes.filter(c => inClass(c, $("cClass").value));
+  $("cRows").replaceChildren(...shown.map(c => {
     const tr = document.createElement("tr"), edit = document.createElement("button"), del = document.createElement("button");
-    for (const t of [facName(c.owner), c.course, c.year, c.section, c.subject, c.timing || "Not set", c.students.length]) tr.insertCell().textContent = t;
+    for (const t of [facName(c.owner), c.course, c.year, c.section, c.subject, (c.date ? c.date.split("-").reverse().join("-") + " · " : "") + (c.timing || "Not set"), c.students.length]) tr.insertCell().textContent = t;
     edit.textContent = "Edit"; del.textContent = "Remove";
-    edit.onclick = () => { editing = c.id; $("cFac").value = c.owner; $("cCourse").value = c.course; $("cYear").value = c.year; $("cTime").value = c.timing ?? ""; $("cSection").value = c.section; $("cSubject").value = c.subject; $("cStudents").value = c.students.join("\n"); $("cSave").textContent = "Save changes"; $("cFac").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    edit.onclick = () => { editing = c.id; $("cFac").value = c.owner; $("cCourse").value = c.course; $("cYear").value = c.year; $("cTime").value = c.timing ?? ""; $("cDate").value = c.date ?? ""; $("cSection").value = c.section; $("cSubject").value = c.subject; $("cStudents").value = c.students.join("\n"); $("cSave").textContent = "Save changes"; $("cFac").scrollIntoView({ behavior: "smooth", block: "center" }); };
     del.onclick = () => confirm("Remove this class?") && deleteDoc(doc(db, "classes", c.id)).catch(e => $("cNote").textContent = e.message);
     tr.insertCell().append(edit, del); return tr;
   }));
-  if (!classes.length) { const cell = $("cRows").insertRow().insertCell(); cell.colSpan = 8; cell.textContent = "No classes allotted yet."; }
+  if (!shown.length) { const cell = $("cRows").insertRow().insertCell(); cell.colSpan = 8; cell.textContent = $("cClass").value ? "No classes allotted for this class." : "No classes allotted yet."; }
 }
-function clearClass() { editing = ""; for (const id of ["cTime", "cSection", "cSubject", "cStudents"]) $(id).value = ""; $("cSave").textContent = "Allot class"; }
+function clearClass() { editing = ""; for (const id of ["cDate", "cTime", "cSection", "cSubject", "cStudents"]) $(id).value = ""; $("cSave").textContent = "Allot class"; }
 $("cNew").onclick = () => { clearClass(); $("cNote").textContent = ""; };
 $("cSave").onclick = async () => {
   const note = t => $("cNote").textContent = t;
-  const students = $("cStudents").value.split("\n").map(l => l.trim()).filter(Boolean);
-  const data = { owner: $("cFac").value, course: $("cCourse").value, year: $("cYear").value, section: $("cSection").value.trim(), subject: $("cSubject").value.trim(), timing: $("cTime").value, students };
+  // accepts "Roll, Name" or two columns pasted from Excel; a heading row is skipped
+  const lines = $("cStudents").value.split("\n").map(l => l.trim()).filter(l => l && !/^roll\s*(no|number)?\b/i.test(l));
+  const parsed = lines.map(l => l.match(/^([^\s,]*\d[^\s,]*)(?:\s*,\s*|\s+)([^\s,].*)$/));
+  const students = parsed.map((m, i) => m ? `${m[1]}, ${m[2].replace(/\s+/g, " ")}` : lines[i]); // saved as "Roll, Name"
+  const data = { owner: $("cFac").value, course: $("cCourse").value, year: $("cYear").value, section: $("cSection").value.trim(), subject: $("cSubject").value.trim(), timing: $("cTime").value, date: $("cDate").value, students };
   const rolls = students.map(l => l.split(",")[0].trim().toUpperCase());
-  if (!data.owner || !data.timing || !data.section || !data.subject || !students.length) return note("Choose a faculty and add the timing, section, subject and students.");
-  if (students.some(l => !/^[^,]+,.*\S/.test(l)) || new Set(rolls).size !== rolls.length) return note("Write each line as Roll No, Name, with no repeated Roll No.");
+  const bad = lines[parsed.indexOf(null)], twice = rolls.find((r, i) => rolls.indexOf(r) !== i);
+  if (!data.owner || !data.date || !data.timing || !data.section || !data.subject || !students.length) return note("Choose a faculty and add the date, timing, section, subject and students.");
+  if (bad) return note(`This line needs a Roll No and a Name: "${bad}"`);
+  if (twice) return note(`Roll No ${twice} appears more than once.`);
   try {
     await (editing ? setDoc(doc(db, "classes", editing), data) : addDoc(collection(db, "classes"), data));
     clearClass(); note("Class saved for " + facName(data.owner) + ".");
@@ -191,9 +217,9 @@ async function addFact(now) {
   if (!text) return say("Type a fact or tip first.");
   try {
     if (!(kind === "facts" ? window.FACTS : window.TIPS).includes(text)) await setDoc(doc(db, "settings", "custom"), { [kind]: arrayUnion(text) }, { merge: true });
-    if (now) await setDoc(doc(db, "settings", "fact"), { [kind === "facts" ? "text" : "tip"]: text }, { merge: true });
+    if (now) await showToday(kind, text);
     $("factText").value = ""; openList(kind);
-    say(now ? "Added, and showing now." : "Added to the list.");
+    say(now ? "Added, and showing today." : "Added to the list.");
   } catch (e) { say(e.message); }
 }
 $("addFact").onclick = () => addFact(false);
@@ -232,9 +258,9 @@ onAuthStateChanged(auth, async u => {
   getDocs(query(collection(db, "requests"), where("status", "in", ["approved", "rejected"])))
     .then(s => Promise.all(s.docs.map(d => setDoc(doc(db, "status", d.data().email), { status: d.data().status }))))
     .catch(e => say("Could not update request statuses: " + e.message));
-  stopFact = onSnapshot(doc(db, "settings", "fact"), s => { current = s.data()?.text ?? ""; currentTip = s.data()?.tip ?? ""; showFacts(); }, e => say(e.message));
+  stopFact = onSnapshot(doc(db, "settings", "fact"), s => { const d = s.data() ?? {}; current = d.textDay === istDay() ? d.text ?? "" : ""; currentTip = d.tipDay === istDay() ? d.tip ?? "" : ""; showFacts(); }, e => say(e.message));
   stopCustom = onSnapshot(doc(db, "settings", "custom"), s => { own = s.data() ?? {}; showFacts(); }, e => say(e.message));
-  stopRecords = onSnapshot(collection(db, "attendance"), s => { records = s.docs.map(d => d.data()); showRecords(); }, () => say("Could not load attendance. Publish the new Firestore rules."));
+  stopRecords = onSnapshot(collection(db, "attendance"), s => { records = s.docs.map(d => d.data()); showRecords(); showEligibility(); }, () => say("Could not load attendance. Publish the new Firestore rules."));
   stopClasses = onSnapshot(collection(db, "classes"), c => { classes = c.docs.map(d => ({ id: d.id, ...d.data() })); showClasses(); }, e => $("cNote").textContent = e.message);
   stopUsers = onSnapshot(collection(db, "users"), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); stats(); }, e => say(e.message));
   stop = onSnapshot(query(collection(db, "requests"), where("status", "==", "pending")), s => {

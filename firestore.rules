@@ -1,6 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Two Principals only: their emails go here (lowercase)
+    function isPrincipal() {
+      return request.auth != null &&
+        request.auth.token.email in ['kanikegopikrishnamiper@gmail.com', 'second.principal@example.com'] &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'principal';
+    }
     function isAdmin() {
       return request.auth != null &&
         request.auth.token.email in ['gopikrishnakanike@gmail.com'] &&
@@ -58,7 +64,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
     match /users/{uid} {
-      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin() || isPrincipal();
       allow write: if isAdmin();
       // a user may change only their own mobile number
       allow update: if request.auth != null && request.auth.uid == uid
@@ -86,17 +92,26 @@ service cloud.firestore {
       return request.auth != null && me.role == 'faculty' && me.get('blocked', false) == false;
     }
     match /classes/{id} {
-      allow read: if isAdmin() || (isFaculty() && resource.data.owner == request.auth.uid);
+      allow read: if isAdmin() || isPrincipal() || (isFaculty() && resource.data.owner == request.auth.uid);
       allow write: if isAdmin();
     }
     match /attendance/{id} {
+      // a student sees only sessions that list their own Roll No
+      function isMine() {
+        let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+        let roll = me.extra.upper().replace('\\s', '');
+        return me.role == 'student' && me.get('blocked', false) != true
+          && (roll in resource.data.present || roll in resource.data.absent);
+      }
+      allow list: if request.auth != null && isMine();
+      allow list: if isFaculty() && resource.data.owner == request.auth.uid;
       function valid() {
         let d = request.resource.data;
         return d.owner == request.auth.uid
           && id == d.classId + '_' + d.date + '_' + d.period
           && get(/databases/$(database)/documents/classes/$(d.classId)).data.owner == request.auth.uid;
       }
-      allow read: if isAdmin();
+      allow read: if isAdmin() || isPrincipal();
       allow get: if isFaculty() && (resource == null
         || get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.owner == request.auth.uid);
       allow create: if isFaculty() && valid();

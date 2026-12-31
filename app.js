@@ -128,7 +128,8 @@ $("#forgot").onclick = async e => {
   catch { msg.textContent = "Could not send the link. Check the email."; }
 };
 
-onSnapshot(doc(db, "settings", "fact"), s => { document.body.dataset.fact = s.data()?.text ?? ""; document.body.dataset.tip = s.data()?.tip ?? ""; }, () => {});
+onSnapshot(doc(db, "settings", "fact"), s => { const d = s.data() ?? {}, day = Math.floor((Date.now() + 19800000) / 864e5);
+  document.body.dataset.fact = d.textDay === day ? d.text ?? "" : ""; document.body.dataset.tip = d.tipDay === day ? d.tip ?? "" : ""; }, () => {});
 onSnapshot(doc(db, "settings", "custom"), s => { document.body.dataset.custom = JSON.stringify(s.data() ?? {}); }, () => {});
 
 // already signed in ("Remember me"): go straight to the right page

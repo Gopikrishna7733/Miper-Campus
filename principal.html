@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIPER Principal</title><link rel="stylesheet" href="style.css"><style>
+body{display:block;padding:0}
+header{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:12px;padding:10px 70px 10px 12px;background:#0b3d2a;color:#f7e6ad;border-bottom:3px solid #d9b24a}header b{font:700 19px Georgia,serif}
+#burger{display:none;width:44px;height:44px;border:2px solid #d9b24a;border-radius:12px;background:#127a55;color:#fff;font-size:24px}
+#out{margin-left:auto;padding:8px 14px;border:1px solid #d9b24a;border-radius:20px;background:none;color:#f7e6ad}
+nav{position:fixed;top:68px;bottom:10px;left:10px;width:210px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;background:var(--card);border:1px solid #d9b24a;z-index:25}
+nav button{flex:none;text-align:left;border-radius:12px;border:0;padding:12px}nav::before{display:none}nav button.on{background:var(--a1);color:#fff}
+main{margin-left:230px;padding:18px}h1{margin-bottom:14px}h2{margin:20px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.tiles div{padding:18px;border-radius:16px;background:var(--card);border-top:5px solid #d9b24a;box-shadow:0 8px 20px #0002;text-align:center}.tiles b{display:block;font-size:32px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}th{background:#0b4d36;color:#fff}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+#login{max-width:360px;margin:12vh auto;padding:28px;background:var(--card);border:2px solid #d9b24a;border-radius:22px}
+@media(max-width:800px){#burger{display:block}main{margin:0;padding:12px}
+nav{top:8px;bottom:8px;width:250px;translate:-110% 0;visibility:hidden;transition:.3s}nav.show{translate:0;visibility:visible}
+thead{display:none}tr{display:block;margin-bottom:10px;border:1px solid #d9b24a;border-radius:12px;background:var(--card)}td{display:flex;justify-content:space-between;gap:12px;text-align:right}td::before{content:attr(data-l);font-weight:700;text-align:left}table{background:none}}
+</style></head><body>
+<form id="login"><h1>Principal Login</h1><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button class="go">Log in</button><p id="msg" role="status"></p></form>
+<div id="app" hidden><header><button id="burger" type="button" aria-label="Menu">☰</button><b>MIPER · Principal</b><button id="out" type="button">Log out</button></header><nav id="menu"></nav><main><h1 id="title"></h1><div id="view"></div></main></div>
+<script src="theme.js"></script><script type="module">
+import { auth, db, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, doc, getDoc, collection, onSnapshot } from "./firebase-config.js";
+import { register as standing, card } from "./attendance.js";
+const $ = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n; };
+let users = [], classes = [], records = [];
+const day = d => d ? d.split("-").reverse().join("-") : "—", roll = l => l.split(",")[0].trim().toUpperCase(), name = l => l.slice(l.indexOf(",") + 1).trim();
+const faculty = id => users.find(u => u.id === id)?.name ?? "—", klass = id => classes.find(c => c.id === id);
+const title = c => c ? `${c.course} Y${c.year} ${c.section} · ${c.subject}` : "Removed class";
+const table = (heads, rows) => rows.length ? el("table", {}, el("thead", {}, el("tr", {}, ...heads.map(h => el("th", { textContent: h })))), el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((v, i) => { const td = el("td", { textContent: v }); td.dataset.l = heads[i]; return td; }))))) : el("p", { textContent: "Nothing recorded yet." });
+const sessionClass = r => klass(r.classId) ? title(klass(r.classId)) : r.subject ? `${r.subject} (class removed)` : "Removed class";
+const newest = list => [...list].sort((a, b) => b.date.localeCompare(a.date));
+const register = list => table(["Date", "Timing", "Faculty", "Class", "Batch", "Teaching aid", "Present", "Absent Roll Nos"], newest(list).map(r => [day(r.date), r.period, faculty(r.owner), sessionClass(r), r.batch ?? "—", r.aid ?? "—", r.present.length, r.absent.join(", ") || "None"]));
+const allotted = list => table(["Faculty", "Class", "Allotted on", "Timing", "Students", "Sessions taken"], list.map(c => [faculty(c.owner), title(c), day(c.date), c.timing, c.students.length, records.filter(r => r.classId === c.id).length]));
+function picker(labels, draw) {
+  const out = el("div"), boxes = labels.map(([text, values]) => el("select", { ariaLabel: text }, el("option", { value: "", textContent: text }), ...values.map(([v, t]) => el("option", { value: v, textContent: t }))));
+  const run = () => out.replaceChildren(...draw(...boxes.map(b => b.value))); boxes.forEach(b => b.onchange = run); run();
+  return [el("div", { className: "row" }, ...boxes), out];
+}
+// Class box: change the number of years here
+const CLASSES = [["B.Pharm", 4], ["Pharm.D", 6], ["M.Pharm", 2]].flatMap(([course, years]) => Array.from({ length: years }, (_, i) => [`${course}|${i + 1}`, `${course} · Year ${i + 1}`]));
+const inClass = (c, k) => !k || `${c?.course}|${c?.year}` === k;
+const pages = {
+  "📊 Overview": () => {
+    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+    const count = [["Faculty", users.filter(u => u.role === "faculty").length], ["Students", users.filter(u => u.role === "student").length], ["Classes", classes.length], ["Sessions today", records.filter(r => r.date === today).length]];
+    return [el("div", { className: "tiles" }, ...count.map(([t, n]) => el("div", {}, el("b", { textContent: n }), t))), el("h2", { textContent: "Latest attendance" }), register(newest(records).slice(0, 8))];
+  },
+  "🧑‍🏫 Faculty work": () => picker([["All faculty", users.filter(u => u.role === "faculty").map(u => [u.id, u.name])], ["All classes", CLASSES]], (f, k) => [el("h2", { textContent: "Classes assigned" }), allotted(classes.filter(c => (!f || c.owner === f) && inClass(c, k))), el("h2", { textContent: "Work done" }), register(records.filter(r => (!f || r.owner === f) && inClass(klass(r.classId), k)))]),
+  "✅ Attendance records": () => picker([["All classes", CLASSES], ["All batches", ["Not Available", "BATCH A", "BATCH B", "BATCH C", "BATCH D"].map(b => [b, b])]], (k, b) => [register(records.filter(r => inClass(klass(r.classId), k) && (!b || r.batch === b)))]),
+  "🚦 Eligibility": () => picker([["All classes", CLASSES]], k => [standing(records.filter(r => inClass(klass(r.classId), k)), new Map(classes.flatMap(c => c.students.map(l => [roll(l), name(l)]))))]),
+  "🎓 Student report": () => picker([["All classes", CLASSES]], k => {
+    const all = new Map(classes.filter(c => inClass(c, k)).flatMap(c => c.students.map(l => [roll(l), name(l)])));
+    return picker([["Select Roll No / Name", [...all].sort().map(([r, n]) => [r, `${r} · ${n}`])], ["All batches", ["Not Available", "BATCH A", "BATCH B", "BATCH C", "BATCH D"].map(b => [b, b])]], (who, b) => {
+      if (!who) return [el("p", { textContent: "Choose a student to see the report." })];
+      const mine = records.filter(r => inClass(klass(r.classId), k) && (!b || r.batch === b) && [...r.present, ...r.absent].includes(who));
+      const came = mine.filter(r => r.present.includes(who)).length;
+      return [el("h2", { textContent: `${who} · ${all.get(who)}` }), card("Attendance (minimum 80%)", came, mine.length),
+        el("h2", { textContent: "Subjects assigned" }), table(["Subject", "Faculty", "Attended"], classes.filter(c => inClass(c, k) && c.students.some(l => roll(l) === who)).map(c => { const m = mine.filter(r => r.classId === c.id); return [title(c), faculty(c.owner), `${m.filter(r => r.present.includes(who)).length} of ${m.length}`]; })),
+        el("h2", { textContent: "Day by day" }), table(["Date", "Timing", "Class", "Batch", "Status"], newest(mine).map(r => [day(r.date), r.period, sessionClass(r), r.batch ?? "—", r.present.includes(who) ? "✅ Present" : "❌ Absent"]))];
+    });
+  })
+};
+const drawer = show => $("menu").classList.toggle("show", show);
+function open(label, button) { $("title").textContent = label; $("view").replaceChildren(...pages[label]()); for (const b of $("menu").children) b.classList.toggle("on", b === button); drawer(false); scrollTo(0, 0); }
+for (const label of Object.keys(pages)) { const b = el("button", { type: "button", textContent: label }); b.onclick = () => open(label, b); $("menu").append(b); }
+$("burger").onclick = () => drawer(!$("menu").classList.contains("show"));
+$("view").onclick = () => drawer(false);
+$("login").onsubmit = async e => {
+  e.preventDefault(); $("msg").textContent = "Checking…";
+  try { await setPersistence(auth, browserSessionPersistence); await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value); }
+  catch (err) { $("msg").textContent = err.code === "auth/invalid-credential" ? "Email or password is wrong." : `Could not log in (${err.code}).`; }
+};
+$("out").onclick = () => signOut(auth).then(() => location.reload());
+onAuthStateChanged(auth, async u => {
+  if (!u) return;
+  try {
+    if ((await getDoc(doc(db, "users", u.uid))).data()?.role !== "principal") { $("msg").textContent = "This is not the Principal account."; return signOut(auth); }
+    const data = {};
+    await Promise.all(["users", "classes", "attendance"].map(n => new Promise((ok, fail) => onSnapshot(collection(db, n), s => {
+      data[n] = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (data.users && data.classes && data.attendance) {
+        ({ users, classes, attendance: records } = data);
+        for (const r of records) if (r.batch === "Theory (whole class)") r.batch = "Not Available";
+        document.querySelector("#menu button.on")?.click(); // live refresh (filters reset)
+      }
+      ok();
+    }, fail))));
+    $("login").hidden = true; $("app").hidden = false; $("menu").firstChild.click();
+  } catch (err) {
+    await signOut(auth); // so that the next tap on Log in tries again
+    $("msg").textContent = err.code === "permission-denied" ? "Access refused. Put this email in isPrincipal() in the Firestore rules and publish them." : `Could not load (${err.code || err.message}). Try again.`;
+  }
+});
+</script></body></html>

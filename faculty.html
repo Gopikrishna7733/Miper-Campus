@@ -84,6 +84,8 @@ body.fac .themes{position:fixed;top:10px;right:10px}
 #shade.show{display:block;position:fixed;inset:0;z-index:24;background:#0007}
 }
 @media(prefers-reduced-motion:reduce){#menu{transition:none}}
+.att label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;flex:1 1 200px}
+#roll-list label{display:flex;gap:10px;align-items:center;padding:10px;font-size:14px}
 </style></head><body class="fac" style="visibility:hidden">
 <header>
   <div class="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false">☰</button><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
@@ -102,8 +104,9 @@ body.fac .themes{position:fixed;top:10px;right:10px}
     <p id="classNote">No classes allotted yet. The admin allots your classes.</p><div class="row" id="cards"></div><div id="roster"></div>
   </div>
   <div class="tool" id="attendance" hidden>
-    <h2>College attendance sheets</h2><div id="links" class="row">No links added yet.</div><h2>Mark in the portal</h2>
-    <div class="row"><select id="aclass" aria-label="Class"></select><input id="date" type="date" aria-label="Date"><select id="period" aria-label="Period"></select></div>
+    <div id="links" hidden></div>
+    <div class="row att"><label>Class<select id="klass"><option value="">All classes</option><optgroup label="B.Pharm"><option value="B.Pharm|1">B.Pharm · Year 1</option><option value="B.Pharm|2">B.Pharm · Year 2</option><option value="B.Pharm|3">B.Pharm · Year 3</option><option value="B.Pharm|4">B.Pharm · Year 4</option></optgroup><optgroup label="Pharm.D"><option value="Pharm.D|1">Pharm.D · Year 1</option><option value="Pharm.D|2">Pharm.D · Year 2</option><option value="Pharm.D|3">Pharm.D · Year 3</option><option value="Pharm.D|4">Pharm.D · Year 4</option><option value="Pharm.D|5">Pharm.D · Year 5</option><option value="Pharm.D|6">Pharm.D · Year 6</option></optgroup><optgroup label="M.Pharm"><option value="M.Pharm|1">M.Pharm · Year 1</option><option value="M.Pharm|2">M.Pharm · Year 2</option></optgroup></select></label><label>Class / lab timing<select id="period"></select></label><label>Course<select id="aclass"></select></label><label>Practical batch<select id="batch"><option>Not Available</option><option>BATCH A</option><option>BATCH B</option><option>BATCH C</option><option>BATCH D</option></select></label><label>Teaching aid used<select id="aid"><option>Black Board</option><option>Digital Board PPT</option><option>Projector PPT</option><option>Video in Digital Board</option><option>Video in Projector</option><option>Digital Board</option></select></label><label>Date<input id="date" type="date"></label></div>
+    <h2>Roll No and Names</h2>
     <p id="count"></p><div id="roll-list"></div>
     <button id="saveAtt">Save attendance</button><p id="attNote" role="status"></p>
   </div>
@@ -161,7 +164,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
 let ownTips = [], pinned = "";
 const showTip = () => { const all = window.TIPS.concat(ownTips); $("tip").textContent = pinned || all[Math.floor((Date.now() + 19800000) / 864e5) % all.length]; };
 showTip();
-onSnapshot(doc(db, "settings", "fact"), s => { pinned = s.data()?.tip ?? ""; showTip(); }, () => {});
+onSnapshot(doc(db, "settings", "fact"), s => { pinned = s.data()?.tipDay === Math.floor((Date.now() + 19800000) / 864e5) ? s.data().tip ?? "" : ""; showTip(); }, () => {});
 onSnapshot(doc(db, "settings", "custom"), s => { ownTips = s.data()?.tips ?? []; showTip(); }, () => {});
 onSnapshot(doc(db, "site", "notice"), n => $("notice").textContent = n.data()?.text || "No notices now.", () => {});
 onAuthStateChanged(auth, async u => {
@@ -187,7 +190,7 @@ const option = (value, text) => Object.assign(document.createElement("option"), 
 let classes = new Map(), stop;
 // class / lab timings: add or change them here
 for (const t of ["09.30AM-10.50AM", "11.10AM-12.30PM", "01.30PM-02.50PM", "03.10PM-04.30PM", "09.30AM-12.30PM", "01.30PM-04.30PM"]) $("period").append(option(t, t));
-$("period").setAttribute("aria-label", "Class / lab timing");
+
 $("date").value = $("date").max = new Date(Date.now() + 19800000).toISOString().slice(0, 10); // today in India
 function show() {
   const name = $("title").textContent;
@@ -195,13 +198,14 @@ function show() {
   document.body.classList.toggle("tooling", name === "My Classes" || name === "Attendance");
 }
 new MutationObserver(show).observe($("title"), { childList: true });
-const label = c => `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}${c.timing ? " · " + c.timing : ""}`;
+const label = c => `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}${c.timing ? " · " + c.timing : ""}${c.date ? " · " + c.date.split("-").reverse().join("-") : ""}`;
 const lines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
 const roll = line => line.split(",")[0].trim().toUpperCase();
 function fill(select, first) {
-  const old = select.value;
-  select.replaceChildren(option("", first), ...[...classes].map(([id, c]) => option(id, label(c))));
-  select.value = classes.has(old) ? old : "";
+  const old = select.value, want = $("klass").value;
+  const list = [...classes].filter(([, c]) => !want || `${c.course}|${c.year}` === want);
+  select.replaceChildren(option("", first), ...list.map(([id, c]) => option(id, label(c))));
+  select.value = list.some(([id]) => id === old) ? old : "";
 }
 function showClasses() {
   const slots = [...$("period").options].map(o => o.value), at = c => c.timing ? slots.indexOf(c.timing) : 99; // day order
@@ -216,7 +220,7 @@ function showClasses() {
   }));
 }
 const key = () => `${$("aclass").value}_${$("date").value}_${$("period").value}`;
-const tally = () => { const all = [...$("roll-list").querySelectorAll("input")]; $("count").textContent = all.length ? `${all.filter(x => x.checked).length} present of ${all.length}. Untick the absentees.` : "Pick a class. The admin allots your classes."; };
+const tally = () => { const all = [...$("roll-list").querySelectorAll("input")]; $("count").textContent = all.length ? `${all.filter(x => x.checked).length} present of ${all.length}. Tick the students who are present.` : "Pick a class. The admin allots your classes."; };
 async function load() {
   const c = classes.get($("aclass").value), now = key();
   $("roll-list").replaceChildren(); $("saveAtt").disabled = true; $("attNote").textContent = ""; tally();
@@ -225,20 +229,24 @@ async function load() {
     const old = (await getDoc(doc(db, "attendance", now))).data();
     if (now !== key()) return; // selection changed while loading
     $("roll-list").replaceChildren(...c.students.map(line => {
-      const row = document.createElement("label"), box = Object.assign(document.createElement("input"), { type: "checkbox", value: roll(line), checked: !old?.absent.includes(roll(line)) });
+      const row = document.createElement("label"), box = Object.assign(document.createElement("input"), { type: "checkbox", value: roll(line), checked: !!old?.present.includes(roll(line)) });
       row.append(box, line); return row;
     }));
+    if (old?.batch) $("batch").value = old.batch === "Theory (whole class)" ? "Not Available" : old.batch;
+    if (old?.aid) $("aid").value = old.aid;
     $("attNote").textContent = old ? "Already marked. Saving will update it." : "";
     $("saveAtt").disabled = false; tally();
   } catch { $("attNote").textContent = "Could not load. Publish the new Firestore rules."; }
 }
 for (const id of ["aclass", "date", "period"]) $(id).onchange = load;
 $("roll-list").onchange = tally;
+$("klass").onchange = () => { fill($("aclass"), "Select class"); load(); };
 $("aclass").onchange = () => { const t = classes.get($("aclass").value)?.timing; if (t) $("period").value = t; load(); }; // start at the allotted timing
 $("saveAtt").onclick = async () => {
   const boxes = [...$("roll-list").querySelectorAll("input")];
+  if (!boxes.some(x => x.checked) && !confirm("No student is ticked. Save everyone as absent?")) return;
   try {
-    await setDoc(doc(db, "attendance", key()), { owner: auth.currentUser.uid, classId: $("aclass").value, date: $("date").value, period: $("period").value, present: boxes.filter(x => x.checked).map(x => x.value), absent: boxes.filter(x => !x.checked).map(x => x.value), savedAt: serverTimestamp() });
+    await setDoc(doc(db, "attendance", key()), { owner: auth.currentUser.uid, classId: $("aclass").value, date: $("date").value, period: $("period").value, subject: classes.get($("aclass").value).subject, batch: $("batch").value, aid: $("aid").value, present: boxes.filter(x => x.checked).map(x => x.value), absent: boxes.filter(x => !x.checked).map(x => x.value), savedAt: serverTimestamp() });
     $("attNote").textContent = "Attendance saved.";
   } catch { $("attNote").textContent = "Could not save. Check your internet and the rules."; }
 };
@@ -257,4 +265,17 @@ onAuthStateChanged(auth, u => {
     else if (before !== JSON.stringify(classes.get(chosen).students)) load().then(() => $("attNote").textContent = "The class list changed. Check the ticks again before saving.");
   }, () => $("classNote").textContent = "Could not load classes. Publish the new Firestore rules.");
 });
+</script><script type="module">
+import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot } from "./firebase-config.js";
+import { register } from "./attendance.js";
+const box = document.createElement("div"), pick = document.querySelector("#aclass");
+let records = [];
+document.querySelector("#attendance").append(box);
+const draw = () => {
+  const h = document.createElement("h2"); h.textContent = "Eligibility in this course (80%)";
+  box.replaceChildren(...(pick.value ? [h, register(records.filter(r => r.classId === pick.value), new Map([...document.querySelectorAll("#roll-list label")].map(l => [l.firstChild.value, l.textContent.slice(l.textContent.indexOf(",") + 1).trim()])))] : []));
+};
+pick.addEventListener("change", draw);
+new MutationObserver(draw).observe(document.querySelector("#roll-list"), { childList: true });
+onAuthStateChanged(auth, u => u && onSnapshot(query(collection(db, "attendance"), where("owner", "==", u.uid)), s => { records = s.docs.map(d => d.data()); draw(); }, () => {}));
 </script></body></html>
