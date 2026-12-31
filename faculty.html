@@ -86,6 +86,14 @@ body.fac .themes{position:fixed;top:10px;right:10px}
 @media(prefers-reduced-motion:reduce){#menu{transition:none}}
 .att label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;flex:1 1 200px}
 #roll-list label{display:flex;gap:10px;align-items:center;padding:10px;font-size:14px}
+#reports .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#reports .tile{padding:14px;text-align:center;border:1px solid var(--line);border-top:4px solid var(--c,var(--a2));border-radius:12px}#reports .tile b{display:block;font-size:30px}
+#reports .ring{--v:0;width:130px;height:130px;margin:auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 59%),conic-gradient(#157347 calc(var(--v)*1%),var(--line) 0)}
+#reports details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:translate .25s,box-shadow .25s}#reports details:hover{translate:0 -2px;box-shadow:0 8px 18px #0002}
+#reports summary{cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center}
+#reports .meter{grid-column:1/-1;height:9px;border-radius:9px;background:var(--line);overflow:hidden;position:relative}#reports .meter i{display:block;height:100%;transform-origin:left}
+#reports .meter::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--text)}
+#reports details p{font-size:13px}#list{display:grid;gap:8px}
 </style></head><body class="fac" style="visibility:hidden">
 <header>
   <div class="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false">☰</button><img src="logo.png" alt=""><b>MIPER<small>Faculty portal</small></b><i class="avatar" id="av"></i><span><span id="name"></span><small id="role"></small></span><button type="button" id="night" role="switch">🌙 Night mode</button><button id="out">Log out</button></div>
@@ -102,6 +110,12 @@ body.fac .themes{position:fixed;top:10px;right:10px}
   </div>
   <div class="tool" id="classes" hidden>
     <p id="classNote">No classes allotted yet. The admin allots your classes.</p><div class="row" id="cards"></div><div id="roster"></div>
+  </div>
+  <div class="tool" id="reports" hidden>
+    <div class="row"><select id="rClass" aria-label="Class"></select><select id="rStatus" aria-label="Eligibility"><option value="">All students</option><option value="ok">Eligible (80% and above)</option><option value="warn">Below 80%</option><option value="bad">Critical (below 60%)</option><option value="none">No classes yet</option></select><input id="rFind" type="search" placeholder="Search Roll No or name" aria-label="Search Roll No or name"></div>
+    <div class="ring"><b id="rRate"></b></div><div class="tiles" id="tiles"></div>
+    <p id="rNote" role="status"></p><div id="list"></div>
+    <button type="button" id="rSave">Download report (CSV)</button>
   </div>
   <div class="tool" id="attendance" hidden>
     <div id="links" hidden></div>
@@ -195,7 +209,8 @@ $("date").value = $("date").max = new Date(Date.now() + 19800000).toISOString().
 function show() {
   const name = $("title").textContent;
   $("classes").hidden = name !== "My Classes"; $("attendance").hidden = name !== "Attendance";
-  document.body.classList.toggle("tooling", name === "My Classes" || name === "Attendance");
+  $("reports").hidden = name !== "Reports";
+  document.body.classList.toggle("tooling", ["My Classes", "Attendance", "Reports"].includes(name));
 }
 new MutationObserver(show).observe($("title"), { childList: true });
 const label = c => `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}${c.timing ? " · " + c.timing : ""}${c.date ? " · " + c.date.split("-").reverse().join("-") : ""}`;
@@ -268,6 +283,7 @@ onAuthStateChanged(auth, u => {
 </script><script type="module">
 import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot } from "./firebase-config.js";
 import { register } from "./attendance.js";
+{
 const box = document.createElement("div"), pick = document.querySelector("#aclass");
 let records = [];
 document.querySelector("#attendance").append(box);
@@ -277,5 +293,84 @@ const draw = () => {
 };
 pick.addEventListener("change", draw);
 new MutationObserver(draw).observe(document.querySelector("#roll-list"), { childList: true });
+}
 onAuthStateChanged(auth, u => u && onSnapshot(query(collection(db, "attendance"), where("owner", "==", u.uid)), s => { records = s.docs.map(d => d.data()); draw(); }, () => {}));
+</script><script type="module">
+import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot } from "./firebase-config.js";
+import { stat, badge } from "./attendance.js";
+{
+const $ = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n; };
+const COLOR = { ok: "#157347", warn: "#a35c00", bad: "#b3202a", none: "#666" };
+let classes = [], records = [], shown = [], stops = [];
+const moving = () => !document.body.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const day = d => d.split("-").reverse().join("-");
+// numbers and the ring rise from zero
+function rise(set, to, play) {
+  if (!play) return set(to);
+  const start = performance.now(), step = now => { const k = Math.max(0, Math.min((now - start) / 900, 1)); set(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function draw(animate) {
+  if ($("reports").hidden) return;
+  const play = animate && moving(), chosen = classes.filter(c => !$("rClass").value || c.id === $("rClass").value), ids = new Set(chosen.map(c => c.id));
+  const names = new Map(chosen.flatMap(c => c.students.map(l => { const [r, ...n] = l.split(","); return [r.trim().toUpperCase(), n.join(",").trim() || "—"]; })));
+  const mine = records.filter(r => ids.has(r.classId)).sort((a, b) => b.date.localeCompare(a.date));
+  const all = [...names].map(([roll, name]) => {
+    const days = mine.filter(r => r.present.includes(roll) || r.absent.includes(roll)), came = days.filter(r => r.present.includes(roll)).length;
+    return { roll, name, days, came, total: days.length, ...stat(came, days.length) };
+  }).sort((a, b) => (a.total ? a.came / a.total : 2) - (b.total ? b.came / b.total : 2) || a.roll.localeCompare(b.roll));
+  const count = level => all.filter(s => s.level === level).length, marked = all.length - count("none");
+  $("tiles").replaceChildren(...[["Students", all.length], ["Eligible", count("ok"), "ok"], ["Below 80%", count("warn"), "warn"], ["Critical", count("bad"), "bad"]].map(([text, n, level]) => {
+    const b = el("b"), tile = el("div", { className: "tile" }, b, text);
+    if (level) tile.style.setProperty("--c", COLOR[level]);
+    rise(v => b.textContent = v, n, play); return tile;
+  }));
+  const ring = document.querySelector("#reports .ring");
+  rise(v => { ring.style.setProperty("--v", v); $("rRate").textContent = marked ? v + "% eligible" : "No data"; }, marked ? Math.round(count("ok") * 100 / marked) : 0, play);
+  const find = $("rFind").value.trim().toLowerCase();
+  shown = all.filter(s => (!$("rStatus").value || s.level === $("rStatus").value) && `${s.roll} ${s.name}`.toLowerCase().includes(find));
+  const open = new Set([...$("list").querySelectorAll("details[open]")].map(d => d.dataset.roll));
+  $("list").replaceChildren(...shown.map((s, i) => {
+    const fill = el("i"); fill.style.cssText = `width:${s.total ? s.came * 100 / s.total : 0}%;background:${COLOR[s.level]}`;
+    const row = el("details", { open: open.has(s.roll) },
+      el("summary", {}, el("span", {}, el("b", { textContent: s.roll }), ` ${s.name}`), el("b", { textContent: s.pct }), badge(s), el("div", { className: "meter" }, fill)),
+      el("p", { textContent: `Present ${s.came} · Absent ${s.total - s.came} · Total ${s.total}. ${s.tip}` }),
+      ...s.days.map(r => el("p", { textContent: `${day(r.date)} · ${r.period} · ${r.subject ?? "—"} · ${r.present.includes(s.roll) ? "✅ Present" : "❌ Absent"}` })));
+    row.dataset.roll = s.roll;
+    if (play) {
+      const delay = Math.min(i, 15) * 50;
+      row.animate([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 400, delay, easing: "ease-out", fill: "backwards" });
+      fill.animate([{ scale: "0 1" }, { scale: "1 1" }], { duration: 900, delay: delay + 150, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
+    }
+    return row;
+  }));
+  $("rNote").textContent = !classes.length ? "No classes allotted yet. The admin allots your classes." : shown.length ? "Lowest attendance first. Tap a student to see each day." : "No students match this choice.";
+  $("rSave").disabled = !shown.length;
+}
+$("rClass").onchange = $("rStatus").onchange = () => draw(true);
+$("rFind").oninput = () => draw(false);
+new MutationObserver(() => requestAnimationFrame(() => draw(true))).observe($("title"), { childList: true });
+$("rSave").onclick = () => {
+  const cell = v => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replaceAll('"', '""')}"`; };
+  const rows = [["Roll No", "Name", "Present", "Total", "Percentage", "Status"], ...shown.map(s => [s.roll, s.name, s.came, s.total, s.total ? s.pct : "", s.label.replace(/^\S+ (?=Eligible|Below|Critical)/, "")])];
+  const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  el("a", { href: url, download: "attendance-report.csv" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+onAuthStateChanged(auth, u => {
+  stops.forEach(stop => stop()); stops = [];
+  if (!u) return;
+  const own = name => query(collection(db, name), where("owner", "==", u.uid)), fail = () => $("rNote").textContent = "Could not load the report. Check your internet and the Firestore rules.";
+  stops = [
+    onSnapshot(own("classes"), s => {
+      classes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const old = $("rClass").value;
+      $("rClass").replaceChildren(el("option", { value: "", textContent: "All my classes" }), ...classes.map(c => el("option", { value: c.id, textContent: `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` })));
+      $("rClass").value = classes.some(c => c.id === old) ? old : "";
+      draw(false);
+    }, fail),
+    onSnapshot(own("attendance"), s => { records = s.docs.map(d => d.data()); draw(false); }, fail)
+  ];
+});
+}
 </script></body></html>
