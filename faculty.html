@@ -299,7 +299,7 @@ onAuthStateChanged(auth, u => u && onSnapshot(query(collection(db, "attendance")
 import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot } from "./firebase-config.js";
 import { stat, badge } from "./attendance.js";
 {
-const $ = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n; };
+const get = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n; };
 const COLOR = { ok: "#157347", warn: "#a35c00", bad: "#b3202a", none: "#666" };
 let classes = [], records = [], shown = [], stops = [];
 const moving = () => !document.body.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -311,8 +311,8 @@ function rise(set, to, play) {
   requestAnimationFrame(step);
 }
 function draw(animate) {
-  if ($("reports").hidden) return;
-  const play = animate && moving(), chosen = classes.filter(c => !$("rClass").value || c.id === $("rClass").value), ids = new Set(chosen.map(c => c.id));
+  if (get("reports").hidden) return;
+  const play = animate && moving(), chosen = classes.filter(c => !get("rClass").value || c.id === get("rClass").value), ids = new Set(chosen.map(c => c.id));
   const names = new Map(chosen.flatMap(c => c.students.map(l => { const [r, ...n] = l.split(","); return [r.trim().toUpperCase(), n.join(",").trim() || "—"]; })));
   const mine = records.filter(r => ids.has(r.classId)).sort((a, b) => b.date.localeCompare(a.date));
   const all = [...names].map(([roll, name]) => {
@@ -320,17 +320,17 @@ function draw(animate) {
     return { roll, name, days, came, total: days.length, ...stat(came, days.length) };
   }).sort((a, b) => (a.total ? a.came / a.total : 2) - (b.total ? b.came / b.total : 2) || a.roll.localeCompare(b.roll));
   const count = level => all.filter(s => s.level === level).length, marked = all.length - count("none");
-  $("tiles").replaceChildren(...[["Students", all.length], ["Eligible", count("ok"), "ok"], ["Below 80%", count("warn"), "warn"], ["Critical", count("bad"), "bad"]].map(([text, n, level]) => {
+  get("tiles").replaceChildren(...[["Students", all.length], ["Eligible", count("ok"), "ok"], ["Below 80%", count("warn"), "warn"], ["Critical", count("bad"), "bad"]].map(([text, n, level]) => {
     const b = el("b"), tile = el("div", { className: "tile" }, b, text);
     if (level) tile.style.setProperty("--c", COLOR[level]);
     rise(v => b.textContent = v, n, play); return tile;
   }));
   const ring = document.querySelector("#reports .ring");
-  rise(v => { ring.style.setProperty("--v", v); $("rRate").textContent = marked ? v + "% eligible" : "No data"; }, marked ? Math.round(count("ok") * 100 / marked) : 0, play);
-  const find = $("rFind").value.trim().toLowerCase();
-  shown = all.filter(s => (!$("rStatus").value || s.level === $("rStatus").value) && `${s.roll} ${s.name}`.toLowerCase().includes(find));
-  const open = new Set([...$("list").querySelectorAll("details[open]")].map(d => d.dataset.roll));
-  $("list").replaceChildren(...shown.map((s, i) => {
+  rise(v => { ring.style.setProperty("--v", v); get("rRate").textContent = marked ? v + "% eligible" : "No data"; }, marked ? Math.round(count("ok") * 100 / marked) : 0, play);
+  const find = get("rFind").value.trim().toLowerCase();
+  shown = all.filter(s => (!get("rStatus").value || s.level === get("rStatus").value) && `${s.roll} ${s.name}`.toLowerCase().includes(find));
+  const open = new Set([...get("list").querySelectorAll("details[open]")].map(d => d.dataset.roll));
+  get("list").replaceChildren(...shown.map((s, i) => {
     const fill = el("i"); fill.style.cssText = `width:${s.total ? s.came * 100 / s.total : 0}%;background:${COLOR[s.level]}`;
     const row = el("details", { open: open.has(s.roll) },
       el("summary", {}, el("span", {}, el("b", { textContent: s.roll }), ` ${s.name}`), el("b", { textContent: s.pct }), badge(s), el("div", { className: "meter" }, fill)),
@@ -344,13 +344,13 @@ function draw(animate) {
     }
     return row;
   }));
-  $("rNote").textContent = !classes.length ? "No classes allotted yet. The admin allots your classes." : shown.length ? "Lowest attendance first. Tap a student to see each day." : "No students match this choice.";
-  $("rSave").disabled = !shown.length;
+  get("rNote").textContent = !classes.length ? "No classes allotted yet. The admin allots your classes." : shown.length ? "Lowest attendance first. Tap a student to see each day." : "No students match this choice.";
+  get("rSave").disabled = !shown.length;
 }
-$("rClass").onchange = $("rStatus").onchange = () => draw(true);
-$("rFind").oninput = () => draw(false);
-new MutationObserver(() => requestAnimationFrame(() => draw(true))).observe($("title"), { childList: true });
-$("rSave").onclick = () => {
+get("rClass").onchange = get("rStatus").onchange = () => draw(true);
+get("rFind").oninput = () => draw(false);
+new MutationObserver(() => requestAnimationFrame(() => draw(true))).observe(get("title"), { childList: true });
+get("rSave").onclick = () => {
   const cell = v => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replaceAll('"', '""')}"`; };
   const rows = [["Roll No", "Name", "Present", "Total", "Percentage", "Status"], ...shown.map(s => [s.roll, s.name, s.came, s.total, s.total ? s.pct : "", s.label.replace(/^\S+ (?=Eligible|Below|Critical)/, "")])];
   const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
@@ -360,13 +360,13 @@ $("rSave").onclick = () => {
 onAuthStateChanged(auth, u => {
   stops.forEach(stop => stop()); stops = [];
   if (!u) return;
-  const own = name => query(collection(db, name), where("owner", "==", u.uid)), fail = () => $("rNote").textContent = "Could not load the report. Check your internet and the Firestore rules.";
+  const own = name => query(collection(db, name), where("owner", "==", u.uid)), fail = () => get("rNote").textContent = "Could not load the report. Check your internet and the Firestore rules.";
   stops = [
     onSnapshot(own("classes"), s => {
       classes = s.docs.map(d => ({ id: d.id, ...d.data() }));
-      const old = $("rClass").value;
-      $("rClass").replaceChildren(el("option", { value: "", textContent: "All my classes" }), ...classes.map(c => el("option", { value: c.id, textContent: `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` })));
-      $("rClass").value = classes.some(c => c.id === old) ? old : "";
+      const old = get("rClass").value;
+      get("rClass").replaceChildren(el("option", { value: "", textContent: "All my classes" }), ...classes.map(c => el("option", { value: c.id, textContent: `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}` })));
+      get("rClass").value = classes.some(c => c.id === old) ? old : "";
       draw(false);
     }, fail),
     onSnapshot(own("attendance"), s => { records = s.docs.map(d => d.data()); draw(false); }, fail)
