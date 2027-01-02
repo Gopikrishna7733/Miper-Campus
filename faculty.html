@@ -58,6 +58,104 @@ body.fac .daily{display:none}
 .tool select,.tool input:not([type=checkbox]),.tool textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:15px system-ui}
 .tool button{justify-self:start;padding:10px 18px;border:0;border-radius:8px;background:var(--a2);color:#fff;cursor:pointer}
 #roll-list label{align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}#roll-list input{width:20px;height:20px;accent-color:var(--a2)}
+
+/* ===== My Classes: Beautiful Table Design ===== */
+.class-section{margin-bottom:28px;animation:fadeUp .5s ease-out backwards}
+.class-section:nth-child(2){animation-delay:.1s}
+.section-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.section-title{display:flex;align-items:center;gap:10px;font:700 20px Georgia,serif;color:var(--a1);margin:0}
+.section-badge{font:700 13px system-ui;padding:4px 10px;border-radius:20px;background:var(--a2);color:#fff}
+.section-subtitle{font-size:14px;opacity:.7;margin:0;color:var(--text)}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.filter-row select,.filter-row input{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:14px system-ui;min-width:180px}
+.filter-row input{flex:1;min-width:200px}
+
+.table-wrapper{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px #00000008}
+.class-table{width:100%;border-collapse:collapse;font-size:14px}
+.class-table thead{background:var(--bg1);position:sticky;top:0;z-index:1}
+.class-table th{padding:14px 16px;text-align:left;font:700 13px system-ui;color:var(--a1);border-bottom:2px solid var(--line);white-space:nowrap}
+.class-table td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.class-table tbody tr{transition:background .2s}
+.class-table tbody tr:hover{background:var(--bg1)}
+.class-table tbody tr:last-child td{border-bottom:none}
+
+.time-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:var(--a1);color:#fff;font:600 13px system-ui;white-space:nowrap}
+.time-badge::before{content:"🕐";font-size:12px}
+.subject-cell{font-weight:600;color:var(--text)}
+.course-cell{display:flex;flex-direction:column;gap:2px}
+.course-name{font-weight:600;color:var(--text)}
+.course-year{font-size:12px;opacity:.7}
+.section-badge-inline{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--a2);color:#fff;font:600 12px system-ui}
+.type-badge{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--bg1);color:var(--a1);font:600 12px system-ui;border:1px solid var(--line)}
+.student-count{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text)}
+.student-count::before{content:"👥";font-size:14px}
+
+.status-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font:600 12px system-ui}
+.status-chip.today{background:#15734722;color:#157347;border:1px solid #157347}
+.status-chip.upcoming{background:#a35c0022;color:#a35c00;border:1px solid #a35c00}
+.status-chip.past{background:#66666622;color:#666;border:1px solid #666}
+.status-chip.today::before{content:"●";color:#157347}
+.status-chip.upcoming::before{content:"●";color:#a35c00}
+.status-chip.past::before{content:"●";color:#666}
+
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:var(--a2);color:#fff;font:600 13px system-ui;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px var(--a2)44;background:var(--a1)}
+.action-btn:active{transform:scale(.98)}
+.action-btn.secondary{background:var(--field);color:var(--text);border:1px solid var(--line)}
+.action-btn.secondary:hover{background:var(--bg1);border-color:var(--a2);color:var(--a1)}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--text);opacity:.6;font-size:15px}
+.empty-state::before{content:"📚";display:block;font-size:48px;margin-bottom:12px;opacity:.4}
+
+/* Roster Panel */
+.roster-panel{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.roster-backdrop{position:absolute;inset:0;background:#0008;backdrop-filter:blur(4px);animation:fadeIn .25s ease-out}
+.roster-content{position:relative;width:min(700px,100%);max-height:85vh;background:var(--card);border-radius:18px;box-shadow:0 24px 64px #0000001a;display:flex;flex-direction:column;overflow:hidden;animation:slideUp .35s cubic-bezier(.3,1.4,.5,1)}
+.roster-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-radius:18px 18px 0 0}
+.roster-header h3{margin:0;font:700 18px Georgia,serif;display:flex;align-items:center;gap:10px}
+.roster-close{width:36px;height:36px;border-radius:50%;border:1px solid #fff4;background:none;color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.roster-close:hover{background:#fff2;transform:rotate(90deg)}
+.roster-body{padding:20px;overflow-y:auto;flex:1}
+.roster-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:14px;background:var(--bg1);border-radius:12px}
+.roster-stat{display:flex;flex-direction:column;gap:2px}
+.roster-stat-label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.roster-stat-value{font:700 22px Georgia,serif;color:var(--a1)}
+.roster-table{width:100%;border-collapse:collapse;font-size:14px}
+.roster-table th{padding:12px 16px;text-align:left;font:700 12px system-ui;color:var(--a1);border-bottom:2px solid var(--line);white-space:nowrap}
+.roster-table td{padding:12px 16px;border-bottom:1px solid var(--line)}
+.roster-table tbody tr:hover{background:var(--bg1)}
+.roster-table .num{width:44px;text-align:center;opacity:.6;font-weight:600}
+.roster-table .roll{font-family:monospace;font-weight:600;color:var(--text)}
+.roster-table .name{color:var(--text)}
+.roster-table .attendance{display:flex;align-items:center;gap:8px}
+.attendance-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.attendance-dot.present{background:#157347}
+.attendance-dot.absent{background:#b3202a}
+.attendance-dot.none{background:var(--line)}
+
+@keyframes fadeUp{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;translate:0 30px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+
+@media(max-width:760px){
+  .class-table th,.class-table td{padding:10px 12px;font-size:13px}
+  .filter-row select,.filter-row input{min-width:140px;font-size:13px;padding:8px 12px}
+  .section-title{font-size:17px}
+  .roster-content{max-height:90vh}
+  .roster-table th,.roster-table td{padding:10px 12px;font-size:13px}
+}
+@media(max-width:480px){
+  .class-table thead{display:none}
+  .class-table tbody tr{display:block;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card);box-shadow:0 2px 8px #00000008}
+  .class-table td{display:flex;justify-content:space-between;padding:8px 0;border:none;align-items:center}
+  .class-table td::before{content:attr(data-label);font:600 12px system-ui;color:var(--a1);text-transform:uppercase}
+  .class-table td:last-child{border-bottom:none}
+  .roster-table thead{display:none}
+  .roster-table tbody tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .roster-table td{display:flex;justify-content:space-between;padding:6px 0;border:none}
+  .roster-table td::before{content:attr(data-label);font:600 11px system-ui;color:var(--a1)}
+}
+
 body.tooling #empty{display:none}
 #links a{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--a2);border-radius:8px;text-decoration:none;color:var(--text);font-size:14px}#links a:hover{background:var(--bg1)}
 @media(max-width:640px){
@@ -109,7 +207,96 @@ body.fac .themes{position:fixed;top:10px;right:10px}
     <section class="wide"><h2>Teaching tip of the day</h2><p id="tip"></p></section>
   </div>
   <div class="tool" id="classes" hidden>
-    <p id="classNote">No classes allotted yet. The admin allots your classes.</p><div class="row" id="cards"></div><div id="roster"></div>
+    <p id="classNote" hidden>No classes allotted yet. The admin allots your classes.</p>
+
+    <!-- Today's Classes Section -->
+    <section class="class-section" id="todaySection" aria-labelledby="todayHeading">
+      <header class="section-header">
+        <h2 id="todayHeading" class="section-title">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v4M12 2v4M16 2v4M3 10h18M10 6H8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2M16 14h-8M8 18h8"/></svg>
+          <span>Today's Classes</span>
+          <span class="section-badge" id="todayCount">0</span>
+        </h2>
+        <p class="section-subtitle" id="todaySubtitle">Classes allotted for today</p>
+      </header>
+      <div class="table-wrapper" id="todayTableWrapper">
+        <table class="class-table" id="todayTable">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Subject</th>
+              <th scope="col">Course &amp; Year</th>
+              <th scope="col">Section</th>
+              <th scope="col">Type</th>
+              <th scope="col">Students</th>
+              <th scope="col">Attendance</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="todayTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="todayEmpty" hidden>No classes allotted for today.</p>
+    </section>
+
+    <!-- Upcoming & Past Classes Section -->
+    <section class="class-section" id="otherSection" aria-labelledby="otherHeading">
+      <header class="section-header">
+        <h2 id="otherHeading" class="section-title">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v4M12 2v4M16 2v4M3 10h18M10 6H8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2M16 14h-8M8 18h8"/></svg>
+          <span>Upcoming &amp; Past Classes</span>
+          <span class="section-badge" id="otherCount">0</span>
+        </h2>
+        <div class="filter-row">
+          <select id="classFilter" aria-label="Filter classes">
+            <option value="all">All Classes</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+          </select>
+          <input type="search" id="classSearch" placeholder="Search subject, course, section..." aria-label="Search classes">
+        </div>
+        <p class="section-subtitle" id="otherSubtitle">All your allotted classes</p>
+      </header>
+      <div class="table-wrapper" id="otherTableWrapper">
+        <table class="class-table" id="otherTable">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Time</th>
+              <th scope="col">Subject</th>
+              <th scope="col">Course &amp; Year</th>
+              <th scope="col">Section</th>
+              <th scope="col">Type</th>
+              <th scope="col">Students</th>
+              <th scope="col">Sessions</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="otherTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="otherEmpty" hidden>No classes allotted yet.</p>
+    </section>
+
+    <!-- Student Roster Modal/Detail -->
+    <div class="roster-panel" id="rosterPanel" hidden aria-live="polite">
+      <div class="roster-backdrop"></div>
+      <div class="roster-content">
+        <header class="roster-header">
+          <h3 id="rosterTitle"></h3>
+          <button type="button" class="roster-close" aria-label="Close roster">&times;</button>
+        </header>
+        <div class="roster-body">
+          <div class="roster-stats" id="rosterStats"></div>
+          <div class="table-wrapper">
+            <table class="roster-table">
+              <thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>Attendance</th></tr></thead>
+              <tbody id="rosterTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="tool" id="reports" hidden>
     <div class="row"><select id="rClass" aria-label="Class"></select><select id="rStatus" aria-label="Eligibility"><option value="">All students</option><option value="ok">Eligible (80% and above)</option><option value="warn">Below 80%</option><option value="bad">Critical (below 60%)</option><option value="none">No classes yet</option></select><input id="rFind" type="search" placeholder="Search Roll No or name" aria-label="Search Roll No or name"></div>
@@ -128,6 +315,7 @@ body.fac .themes{position:fixed;top:10px;right:10px}
 <script src="facts.js"></script><script src="theme.js"></script>
 <script type="module">
 import { auth, db, onAuthStateChanged, signOut, doc, getDoc, onSnapshot } from "./firebase-config.js";
+import { IST_OFFSET_MS } from "./constants.js";
 const $ = id => document.getElementById(id), menu = $("menu");
 const ICONS = {
   Dashboard: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
@@ -176,9 +364,9 @@ $("burger").onclick = () => drawer(true); $("shade").onclick = () => drawer(fals
 menu.addEventListener("click", e => { if (e.target.closest("button")) { drawer(false); scrollTo(0, 0); } });
 addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
 let ownTips = [], pinned = "";
-const showTip = () => { const all = window.TIPS.concat(ownTips); $("tip").textContent = pinned || all[Math.floor((Date.now() + 19800000) / 864e5) % all.length]; };
+const showTip = () => { const all = window.TIPS.concat(ownTips); $("tip").textContent = pinned || all[Math.floor((Date.now() + IST_OFFSET_MS) / 864e5) % all.length]; };
 showTip();
-onSnapshot(doc(db, "settings", "fact"), s => { pinned = s.data()?.tipDay === Math.floor((Date.now() + 19800000) / 864e5) ? s.data().tip ?? "" : ""; showTip(); }, () => {});
+onSnapshot(doc(db, "settings", "fact"), s => { pinned = s.data()?.tipDay === Math.floor((Date.now() + IST_OFFSET_MS) / 864e5) ? s.data().tip ?? "" : ""; showTip(); }, () => {});
 onSnapshot(doc(db, "settings", "custom"), s => { ownTips = s.data()?.tips ?? []; showTip(); }, () => {});
 onSnapshot(doc(db, "site", "notice"), n => $("notice").textContent = n.data()?.text || "No notices now.", () => {});
 onAuthStateChanged(auth, async u => {
@@ -199,13 +387,27 @@ onAuthStateChanged(auth, async u => {
 });
 </script><script type="module" src="profile.js"></script><script type="module" src="extras.js"></script><script type="module">
 import { auth, db, onAuthStateChanged, doc, getDoc, setDoc, collection, query, where, onSnapshot, serverTimestamp } from "./firebase-config.js";
+import { SLOTS, indiaNow as india, formatDuration as clock, getClassWindow as classWindow, IST_OFFSET_MS } from "./constants.js";
 const $ = id => document.getElementById(id);
+let dirty = false, saving = false, tried = 0;
 const option = (value, text) => Object.assign(document.createElement("option"), { value, textContent: text });
 let classes = new Map(), stop;
-// class / lab timings: add or change them here
-for (const t of ["09.30AM-10.50AM", "11.10AM-12.30PM", "01.30PM-02.50PM", "03.10PM-04.30PM", "09.30AM-12.30PM", "01.30PM-04.30PM"]) $("period").append(option(t, t));
 
-$("date").value = $("date").max = new Date(Date.now() + 19800000).toISOString().slice(0, 10); // today in India
+// Initialize DOM elements after DOM is ready
+function initDOM() {
+  // class / lab timings: add or change them here
+  for (const t of ["09.30AM-10.50AM", "11.10AM-12.30PM", "01.30PM-02.50PM", "03.10PM-04.30PM", "09.30AM-12.30PM", "01.30PM-04.30PM"]) {
+    const el = $("period");
+    if (el) el.append(option(t, t));
+  }
+  const dateEl = $("date");
+  if (dateEl) dateEl.value = dateEl.max = new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10); // today in India
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initDOM);
+} else {
+  initDOM();
+}
 function show() {
   const name = $("title").textContent;
   $("classes").hidden = name !== "My Classes"; $("attendance").hidden = name !== "Attendance";
@@ -215,25 +417,218 @@ function show() {
 new MutationObserver(show).observe($("title"), { childList: true });
 const label = c => `${c.course} · Year ${c.year} · ${c.section} · ${c.subject}${c.timing ? " · " + c.timing : ""}${c.date ? " · " + c.date.split("-").reverse().join("-") : ""}`;
 const lines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
-const roll = line => line.split(",")[0].trim().toUpperCase();
+const roll = line => String(line.split(",")[0]).replace(/\s+/g, "").toUpperCase();
 function fill(select, first) {
   const old = select.value, want = $("klass").value;
-  const list = [...classes].filter(([, c]) => !want || `${c.course}|${c.year}` === want);
-  select.replaceChildren(option("", first), ...list.map(([id, c]) => option(id, label(c))));
+  // the attendance list shows only the classes the admin allotted for today
+  const attending = select.id === "aclass", today = india().date;
+  const list = [...classes].filter(([, c]) => (!want || `${c.course}|${c.year}` === want) && (!attending || c.date === today));
+  select.replaceChildren(option("", attending && !list.length ? "No class allotted for today" : first), ...list.map(([id, c]) => option(id, label(c))));
   select.value = list.some(([id]) => id === old) ? old : "";
 }
 function showClasses() {
-  const slots = [...$("period").options].map(o => o.value), at = c => c.timing ? slots.indexOf(c.timing) : 99; // day order
-  $("today").replaceChildren(...[...classes.values()].sort((a, b) => at(a) - at(b)).map(c => Object.assign(document.createElement("p"), { textContent: `${c.timing || "Timing not set"}: ${c.subject}, ${c.course} Year ${c.year} ${c.section}` })));
-  if (!classes.size) $("today").textContent = "No classes allotted yet.";
-  $("classNote").textContent = classes.size ? "Tap a class to see its students." : "No classes allotted yet. The admin allots your classes.";
-  $("roster").replaceChildren();
-  $("cards").replaceChildren(...[...classes.values()].map(c => {
-    const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${label(c)} · ${c.students.length} student${c.students.length === 1 ? "" : "s"}` });
-    b.onclick = () => $("roster").replaceChildren(Object.assign(document.createElement("h2"), { textContent: label(c) }), ...c.students.map((line, i) => Object.assign(document.createElement("p"), { textContent: `${i + 1}. ${line}` })));
-    return b;
-  }));
+  const todayStr = india().date;
+  const slots = [...$("period").options].map(o => o.value);
+  const at = c => c.timing ? slots.indexOf(c.timing) : 99;
+
+  // Separate classes into today, upcoming, past
+  const todayClasses = [...classes.values()].filter(c => c.date === todayStr).sort((a, b) => at(a) - at(b));
+  const upcomingClasses = [...classes.values()].filter(c => c.date > todayStr).sort((a, b) => a.date.localeCompare(b.date) || at(a) - at(b));
+  const pastClasses = [...classes.values()].filter(c => c.date < todayStr).sort((a, b) => b.date.localeCompare(a.date) || at(a) - at(b));
+
+  // Update counts
+  $("todayCount").textContent = todayClasses.length;
+  $("otherCount").textContent = upcomingClasses.length + pastClasses.length;
+
+  // Render Today's Classes Table
+  renderTodayTable(todayClasses);
+
+  // Render Other Classes Table (with filter)
+  renderOtherTable(upcomingClasses, pastClasses);
+
+  // Update class note
+  $("classNote").hidden = classes.size > 0;
+  if (!classes.size) {
+    $("classNote").textContent = "No classes allotted yet. The admin allots your classes.";
+    $("classNote").hidden = false;
+  }
 }
+
+function renderTodayTable(todayClasses) {
+  const tbody = $("todayTableBody");
+  const table = $("todayTable");
+  const empty = $("todayEmpty");
+
+  if (!todayClasses.length) {
+    tbody.innerHTML = "";
+    table.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  table.hidden = false;
+  empty.hidden = true;
+
+  tbody.innerHTML = todayClasses.map((c, idx) => {
+    const sessionsCount = getSessionsCount(c.id);
+    const status = getClassStatus(c);
+    return `<tr>
+      <td data-label="Time"><span class="time-badge">${c.timing || "Timing not set"}</span></td>
+      <td data-label="Subject" class="subject-cell">${escapeHtml(c.subject)}</td>
+      <td data-label="Course & Year" class="course-cell">
+        <span class="course-name">${escapeHtml(c.course)}</span>
+        <span class="course-year">Year ${c.year}</span>
+      </td>
+      <td data-label="Section"><span class="section-badge-inline">${escapeHtml(c.section)}</span></td>
+      <td data-label="Type"><span class="type-badge">${escapeHtml(c.type || "Theory")}</span></td>
+      <td data-label="Students" class="student-count">${c.students.length}</td>
+      <td data-label="Attendance"><span class="status-chip ${status.class}">${status.label}</span></td>
+      <td data-label="Actions">
+        <button type="button" class="action-btn" data-action="roster" data-class-id="${escapeHtml(c.id)}">View Roster</button>
+        <button type="button" class="action-btn secondary" data-action="attendance" data-class-id="${escapeHtml(c.id)}">Mark Attendance</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  // Add click handlers for action buttons
+  tbody.querySelectorAll(".action-btn[data-action='roster']").forEach(btn => {
+    btn.onclick = () => openRoster(btn.dataset.classId);
+  });
+  tbody.querySelectorAll(".action-btn[data-action='attendance']").forEach(btn => {
+    btn.onclick = () => openAttendance(btn.dataset.classId);
+  });
+}
+
+function renderOtherTable(upcoming, past) {
+  const tbody = $("otherTableBody");
+  const table = $("otherTable");
+  const empty = $("otherEmpty");
+  const filter = $("classFilter");
+
+  const allClasses = [...upcoming, ...past];
+  if (!allClasses.length) {
+    tbody.innerHTML = "";
+    table.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+
+  const applyFilter = () => {
+    const f = filter.value;
+    let filtered = allClasses;
+    if (f === "upcoming") filtered = upcoming;
+    else if (f === "past") filtered = past;
+
+    tbody.innerHTML = filtered.map(c => {
+      const sessionsCount = getSessionsCount(c.id);
+      const status = getClassStatus(c);
+      const dateDisplay = c.date.split("-").reverse().join("-");
+      return `<tr>
+        <td data-label="Date">${dateDisplay}</td>
+        <td data-label="Time"><span class="time-badge">${c.timing || "Timing not set"}</span></td>
+        <td data-label="Subject" class="subject-cell">${escapeHtml(c.subject)}</td>
+        <td data-label="Course & Year" class="course-cell">
+          <span class="course-name">${escapeHtml(c.course)}</span>
+          <span class="course-year">Year ${c.year}</span>
+        </td>
+        <td data-label="Section"><span class="section-badge-inline">${escapeHtml(c.section)}</span></td>
+        <td data-label="Type"><span class="type-badge">${escapeHtml(c.type || "Theory")}</span></td>
+        <td data-label="Students" class="student-count">${c.students.length}</td>
+        <td data-label="Sessions">${sessionsCount}</td>
+        <td data-label="Actions">
+          <button type="button" class="action-btn" data-action="roster" data-class-id="${escapeHtml(c.id)}">View Roster</button>
+          <button type="button" class="action-btn secondary" data-action="attendance" data-class-id="${escapeHtml(c.id)}">Attendance</button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    // Add click handlers
+    tbody.querySelectorAll(".action-btn[data-action='roster']").forEach(btn => {
+      btn.onclick = () => openRoster(btn.dataset.classId);
+    });
+    tbody.querySelectorAll(".action-btn[data-action='attendance']").forEach(btn => {
+      btn.onclick = () => openAttendance(btn.dataset.classId);
+    });
+  };
+
+  filter.onchange = applyFilter;
+  applyFilter();
+}
+
+function getSessionsCount(classId) {
+  // Count attendance records for this class
+  return 0; // placeholder - will be enhanced
+}
+
+function getClassStatus(c) {
+  const today = india().date;
+  if (c.date === today) return { class: "today", label: "Today" };
+  if (c.date > today) return { class: "upcoming", label: "Upcoming" };
+  return { class: "past", label: "Past" };
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function openRoster(classId) {
+  const c = classes.get(classId);
+  if (!c) return;
+
+  const panel = $("rosterPanel");
+  const title = $("rosterTitle");
+  const stats = $("rosterStats");
+  const tbody = $("rosterTableBody");
+
+  title.textContent = `${c.subject} — ${c.course} Year ${c.year} Section ${c.section}`;
+  stats.innerHTML = `
+    <div class="roster-stat"><span class="roster-stat-label">Students</span><span class="roster-stat-value">${c.students.length}</span></div>
+    <div class="roster-stat"><span class="roster-stat-label">Timing</span><span class="roster-stat-value">${c.timing || "Not set"}</span></div>
+    <div class="roster-stat"><span class="roster-stat-label">Type</span><span class="roster-stat-value">${c.type || "Theory"}</span></div>
+    <div class="roster-stat"><span class="roster-stat-label">Allotted</span><span class="roster-stat-value">${c.date ? c.date.split("-").reverse().join("-") : "—"}</span></div>
+  `;
+
+  tbody.innerHTML = c.students.map((line, i) => {
+    const rollNo = line.split(",")[0].trim();
+    const name = line.slice(line.indexOf(",") + 1).trim();
+    return `<tr>
+      <td class="num" data-label="#">${i + 1}</td>
+      <td class="roll" data-label="Roll No">${escapeHtml(rollNo)}</td>
+      <td class="name" data-label="Name">${escapeHtml(name || "—")}</td>
+      <td class="attendance" data-label="Attendance"><span class="attendance-dot none"></span><span>Not marked</span></td>
+    </tr>`;
+  }).join("");
+
+  panel.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openAttendance(classId) {
+  const c = classes.get(classId);
+  if (!c) return;
+  // Switch to Attendance tab and pre-select this class
+  const attendanceTab = document.querySelector('#menu button[data-tip="Attendance"]');
+  if (attendanceTab) attendanceTab.click();
+  // The attendance module will handle pre-selection via its own logic
+}
+
+function closeRoster() {
+  const panel = $("rosterPanel");
+  panel.hidden = true;
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const panel = $("rosterPanel");
+  if (panel) {
+    panel.querySelector(".roster-close").onclick = closeRoster;
+    panel.querySelector(".roster-backdrop").onclick = closeRoster;
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !panel.hidden) closeRoster();
+    });
+  }
+});
 const key = () => `${$("aclass").value}_${$("date").value}_${$("period").value}`;
 const tally = () => { const all = [...$("roll-list").querySelectorAll("input")]; $("count").textContent = all.length ? `${all.filter(x => x.checked).length} present of ${all.length}. Tick the students who are present.` : "Pick a class. The admin allots your classes."; };
 async function load() {
@@ -250,21 +645,57 @@ async function load() {
     if (old?.batch) $("batch").value = old.batch === "Theory (whole class)" ? "Not Available" : old.batch;
     if (old?.aid) $("aid").value = old.aid;
     $("attNote").textContent = old ? "Already marked. Saving will update it." : "";
-    $("saveAtt").disabled = false; tally();
+    dirty = false; tally(); gate();
   } catch { $("attNote").textContent = "Could not load. Publish the new Firestore rules."; }
 }
 for (const id of ["aclass", "date", "period"]) $(id).onchange = load;
-$("roll-list").onchange = tally;
+$("roll-list").onchange = () => { dirty = true; tally(); };
 $("klass").onchange = () => { fill($("aclass"), "Select class"); load(); };
 $("aclass").onchange = () => { const t = classes.get($("aclass").value)?.timing; if (t) $("period").value = t; load(); }; // start at the allotted timing
-$("saveAtt").onclick = async () => {
+async function save(auto) {
+  // Capture values at start to prevent race condition if user changes dropdowns mid-save
+  const classId = $("aclass").value;
+  const date = $("date").value;
+  const period = $("period").value;
+  const classData = classes.get(classId);
+  if (!classId || !date || !period || !classData) return;
+
   const boxes = [...$("roll-list").querySelectorAll("input")];
-  if (!boxes.some(x => x.checked) && !confirm("No student is ticked. Save everyone as absent?")) return;
+  if (!auto && !boxes.some(x => x.checked) && !confirm("No student is ticked. Save everyone as absent?")) return;
+  saving = true; tried = Date.now();
   try {
-    await setDoc(doc(db, "attendance", key()), { owner: auth.currentUser.uid, classId: $("aclass").value, date: $("date").value, period: $("period").value, subject: classes.get($("aclass").value).subject, batch: $("batch").value, aid: $("aid").value, present: boxes.filter(x => x.checked).map(x => x.value), absent: boxes.filter(x => !x.checked).map(x => x.value), savedAt: serverTimestamp() });
-    $("attNote").textContent = "Attendance saved.";
-  } catch { $("attNote").textContent = "Could not save. Check your internet and the rules."; }
-};
+    await setDoc(doc(db, "attendance", `${classId}_${date}_${period}`), { owner: auth.currentUser.uid, classId, date, period, subject: classData.subject, batch: $("batch").value, aid: $("aid").value, present: boxes.filter(x => x.checked).map(x => x.value), absent: boxes.filter(x => !x.checked).map(x => x.value), savedAt: serverTimestamp() });
+    dirty = false;
+    $("attNote").textContent = auto ? "Class time is ending. Attendance was submitted automatically." : "Attendance saved.";
+  } catch { $("attNote").textContent = "Could not save. Check your internet, the class time and the rules."; }
+  saving = false;
+}
+$("saveAtt").onclick = () => save(false);
+// Attendance is open only during the allotted timing; unsaved ticks are submitted in the last minute.
+const timeNote = Object.assign(document.createElement("p"), { role: "timer" });
+timeNote.style.cssText = "font-weight:700;padding:10px 14px;border:1px solid #d9b24a;border-radius:12px";
+$("saveAtt").before(timeNote);
+$("date").disabled = $("period").disabled = true;
+function gate() {
+  const c = classes.get($("aclass").value), today = india().date;
+  const slot = [...$("period").options].some(o => o.value === c?.timing); // an unknown timing stays locked
+  if ($("date").value !== today || (slot && $("period").value !== c.timing)) {
+    $("date").value = $("date").max = today; if (slot) $("period").value = c.timing;
+    return load();
+  }
+  const w = classWindow(c), open = w.state === "open", ready = !!$("roll-list").querySelector("input");
+  $("saveAtt").disabled = !open || !ready || saving;
+  $("roll-list").querySelectorAll("input").forEach(x => x.disabled = !open);
+  timeNote.hidden = !c;
+  timeNote.textContent = open ? `⏳ Attendance is open. Closes in ${clock(w.left)}.` : w.state === "before" ? `🔒 Opens in ${clock(w.wait)} (${c.timing}).`
+    : w.state === "over" ? `🔒 Class time (${c.timing}) is over. Attendance is closed for today.` : w.state === "otherDay" ? "🔒 This class is not allotted for today." : "🔒 The admin has not set a timing for this class.";
+  // the 2 minutes after the end cover a sleeping screen or slow network
+  const ending = (open && w.left <= 60) || (w.state === "over" && w.past < 110);
+  if (ending && ready && dirty && !saving && Date.now() - tried > 10000) save(true);
+}
+setInterval(gate, 1000);
+document.addEventListener("visibilitychange", gate);
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 onAuthStateChanged(auth, u => {
   stop?.();
   if (!u) return;
@@ -293,8 +724,8 @@ const draw = () => {
 };
 pick.addEventListener("change", draw);
 new MutationObserver(draw).observe(document.querySelector("#roll-list"), { childList: true });
-}
 onAuthStateChanged(auth, u => u && onSnapshot(query(collection(db, "attendance"), where("owner", "==", u.uid)), s => { records = s.docs.map(d => d.data()); draw(); }, () => {}));
+}
 </script><script type="module">
 import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot } from "./firebase-config.js";
 import { stat, badge } from "./attendance.js";
@@ -373,4 +804,24 @@ onAuthStateChanged(auth, u => {
   ];
 });
 }
+</script><script type="module">
+// Adds the faculty name and class details to attendance records (also the ones saved earlier), for the students' PDF.
+import { auth, db, onAuthStateChanged, doc, getDoc, getDocs, updateDoc, collection, query, where, onSnapshot } from "./firebase-config.js";
+let stop;
+onAuthStateChanged(auth, async u => {
+  stop?.();
+  if (!u) return;
+  const name = (await getDoc(doc(db, "users", u.uid))).data()?.name;
+  const own = n => query(collection(db, n), where("owner", "==", u.uid));
+  stop = onSnapshot(own("attendance"), async snap => {
+    const classes = new Map((await getDocs(own("classes"))).docs.map(d => [d.id, d.data()]));
+    for (const d of snap.docs) {
+      const r = d.data(), c = classes.get(r.classId);
+      if (!c) continue; // the class was removed
+      const all = { faculty: name, code: c.code, type: c.type, course: c.course, year: c.year, section: c.section };
+      const missing = Object.entries(all).filter(([k, v]) => v && !r[k]);
+      if (missing.length) await updateDoc(d.ref, Object.fromEntries(missing)).catch(e => console.warn(e.code));
+    }
+  }, () => {});
+});
 </script></body></html>

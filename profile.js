@@ -1,4 +1,5 @@
 import { auth, db, onAuthStateChanged, signOut, doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp, onSnapshot, EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendPasswordResetEmail } from "./firebase-config.js";
+import { IST_OFFSET_MS } from "./constants.js";
 const q = s => document.querySelector(s), page = q("#page"), hole = page.querySelector("p:not(#hi)");
 const F = (name, label, type = "text", extra = "") => `<label class="f">${label}<input name="${name}" type="${type}" ${extra}></label>`;
 const S = (name, label, list) => `<label class="f">${label}<select name="${name}"><option value="">Select</option>${list.map(v => `<option>${v}</option>`).join("")}</select></label>`;
@@ -22,7 +23,7 @@ box.innerHTML =
   card("Help", `<div class="g">${S("type", "Request type", ["Correction to name, Roll No or Gmail", "Message to admin"])}${F("text", "Your message", "text", 'maxlength="500"')}</div><button class="go" data-do="send">Send</button><details><summary>Terms and conditions</summary><p><b>1. Your details.</b> The information you give must be true and your own.</p><p><b>2. How we use it.</b> The college uses your name, Gmail, mobile number, department, Roll No or College ID to check your request and run your campus account. Profile details you add (photo, date of birth, blood group, address, parent and emergency contacts, document links) are used for college records and your portal ID card.</p><p><b>3. Where it’s kept.</b> Your details are stored in an online database used by the college portal. College admins can view them.</p><p><b>4. Your account.</b> Keep your password private and don’t share your account. Tell the college office if you think someone else has used it.</p><p><b>5. Acceptable use.</b> Use the portal only for college work. Don’t try to access other people’s accounts or data.</p><p><b>6. Approval and blocking.</b> The admin may approve, reject or block an account.</p><p><b>7. Corrections.</b> To correct or delete your details, contact the college office.</p></details>`) +
   `<p id="note" role="status"></p>`;
 page.append(box);
-const today = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10); // date in India
+const today = () => new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10); // date in India
 box.querySelector("[name=dob]").max = today();
 const cropper = on => box.querySelector(".crop").hidden = !on;
 const fact = Object.assign(document.createElement("p"), { className: "daily" });
@@ -37,7 +38,7 @@ function view() {
   const name = q("#title").textContent, set = name === "Settings";
   box.hidden = !set; hole.hidden = set || name === "Dashboard";
   fact.hidden = name !== "Dashboard";
-  fact.textContent = "💡 " + (factText || window.FACTS.concat(ownFacts)[Math.floor((Date.now() + 19800000) / 864e5) % (window.FACTS.length + ownFacts.length)]);
+  fact.textContent = "💡 " + (factText || window.FACTS.concat(ownFacts)[Math.floor((Date.now() + IST_OFFSET_MS) / 864e5) % (window.FACTS.length + ownFacts.length)]);
 }
 new MutationObserver(view).observe(q("#title"), { childList: true });
 function showPhoto() {

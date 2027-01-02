@@ -1,4 +1,5 @@
 import { auth, db, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, doc, getDoc, setDoc, serverTimestamp, writeBatch, onSnapshot, setPersistence, browserLocalPersistence, browserSessionPersistence } from "./firebase-config.js";
+import { IST_OFFSET_MS } from "./constants.js";
 const $ = s => document.querySelector(s), login = $("#login"), signup = $("#signup"), msg = $("#msg");
 let role = "student";
 function render(isSignup) {
@@ -109,9 +110,12 @@ try { localStorage.removeItem("reqToken"); } catch {}
 signup.onsubmit = async e => {
   e.preventDefault(); msg.textContent = ""; busy(signup, true);
   const v = signup.elements, email = v.email.value.trim().toLowerCase(), token = crypto.randomUUID();
+  // Normalize roll number: remove all whitespace, uppercase (matches Firestore rules expectation)
+  const normalizeRoll = s => String(s).replace(/\s+/g, "").toUpperCase();
+  const extra = role === "faculty" ? v.dept.value : normalizeRoll(v.extra.value);
   try {
     const batch = writeBatch(db);
-    batch.set(doc(db, "requests", email), { role, email, token, name: v.name.value.trim(), mobile: v.mobile.value, extra: role === "faculty" ? v.dept.value : v.extra.value.trim(), ...(role === "faculty" && { collegeId: v.scid.value.trim() }), accepted: true, status: "pending", createdAt: serverTimestamp() });
+    batch.set(doc(db, "requests", email), { role, email, token, name: v.name.value.trim(), mobile: v.mobile.value, extra, ...(role === "faculty" && { collegeId: v.scid.value.trim() }), accepted: true, status: "pending", createdAt: serverTimestamp() });
     batch.set(doc(db, "status", token), { status: "pending" });
     await batch.commit();
     // clears an old "rejected" shown for this email; refused harmlessly if there is nothing to clear
@@ -128,7 +132,7 @@ $("#forgot").onclick = async e => {
   catch { msg.textContent = "Could not send the link. Check the email."; }
 };
 
-onSnapshot(doc(db, "settings", "fact"), s => { const d = s.data() ?? {}, day = Math.floor((Date.now() + 19800000) / 864e5);
+onSnapshot(doc(db, "settings", "fact"), s => { const d = s.data() ?? {}, day = Math.floor((Date.now() + IST_OFFSET_MS) / 864e5);
   document.body.dataset.fact = d.textDay === day ? d.text ?? "" : ""; document.body.dataset.tip = d.tipDay === day ? d.tip ?? "" : ""; }, () => {});
 onSnapshot(doc(db, "settings", "custom"), s => { document.body.dataset.custom = JSON.stringify(s.data() ?? {}); }, () => {});
 

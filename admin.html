@@ -51,7 +51,7 @@
 </div><h1>Attendance links</h1><textarea id="links" rows="8" style="width:100%;padding:12px" placeholder="Paste the staff message with batch names and links"></textarea><button class="go" id="saveLinks">Save links</button><h1>Allot classes</h1><div id="allot" style="display:grid;gap:10px">
 <select id="cFac" aria-label="Faculty"></select><select id="cCourse" aria-label="Course"><option>B.Pharm</option><option>Pharm.D</option><option>M.Pharm</option></select><select id="cYear" aria-label="Year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
 <select id="cTime" aria-label="Class or lab timing"><option value="">Select class/lab timing</option><option>09.30AM-10.50AM</option><option>11.10AM-12.30PM</option><option>01.30PM-02.50PM</option><option>03.10PM-04.30PM</option><option>09.30AM-12.30PM</option><option>01.30PM-04.30PM</option></select><input id="cDate" type="date" aria-label="Date of allotment" title="Date of allotment">
-<input id="cSection" placeholder="Section" maxlength="10"><input id="cSubject" placeholder="Subject" maxlength="80">
+<input id="cSection" placeholder="Section" maxlength="10"><input id="cSubject" placeholder="Subject" maxlength="80"><input id="cCode" placeholder="Subject code (optional)" maxlength="20"><select id="cType" aria-label="Class type"><option>Theory</option><option>Practical</option></select>
 <textarea id="cStudents" rows="8" style="padding:12px" placeholder="One student per line: Roll No and Name (you can paste from Excel)"></textarea>
 <button class="go" id="cSave">Allot class</button><button class="go" id="cNew" type="button">Clear form</button><p id="cNote"></p><select id="cClass" aria-label="Class"><option value="">All classes</option></select><div id="cList" class="wrap"><table class="grid"><thead><tr><th>Faculty</th><th>Course</th><th>Year</th><th>Section</th><th>Subject</th><th>Timing</th><th>Students</th><th>Action</th></tr></thead><tbody id="cRows"></tbody></table></div></div><h1>Attendance records</h1><select id="aClass" aria-label="Class"><option value="">All classes</option></select><div class="wrap"><table class="grid"><thead><tr><th>Date</th><th>Timing</th><th>Faculty</th><th>Class</th><th>Present</th><th>Absent Roll Nos</th></tr></thead><tbody id="aRows"></tbody></table></div><h1>Pending requests</h1><div class="wrap"><table class="grid"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Mobile</th><th>Roll No / Dept</th><th>Action</th></tr></thead><tbody id="list"></tbody></table></div>
 <h1>Find users</h1>
@@ -63,7 +63,9 @@
 <p id="msg"></p>
 <script type="module">
 import { register } from "./attendance.js";
+import { showProfile } from "./profile-view.js";
 import { config, initializeApp, auth, db, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail, signOut, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, deleteUser, addDoc, deleteDoc, arrayUnion, arrayRemove } from "./firebase-config.js";
+import { IST_OFFSET_MS } from "./constants.js";
 const $ = id => document.getElementById(id), say = t => $("msg").textContent = t;
 const maker = getAuth(initializeApp(config, "maker")); // creates users without logging the admin out
 let stopFact, stopCustom, current = "", currentTip = "", own = {}, stopRecords, records = [], stop, stopUsers, stopClasses, users = [], classes = [], editing = "";
@@ -81,10 +83,10 @@ const card = (label, text, now, i, remove, use) => {
   li.className = now ? "now" : ""; li.style.animationDelay = Math.min(i, 20) * 40 + "ms"; return li;
 };
 // pick one item for today only; automatic rotation returns at midnight (IST)
-const istDay = () => Math.floor((Date.now() + 19800000) / 864e5);
+const istDay = () => Math.floor((Date.now() + IST_OFFSET_MS) / 864e5);
 const showToday = (kind, text) => setDoc(doc(db, "settings", "fact"), kind === "facts" ? { text, textDay: istDay() } : { tip: text, tipDay: istDay() }, { merge: true });
 function showFacts() {
-  const day = Math.floor((Date.now() + 19800000) / 864e5);
+  const day = Math.floor((Date.now() + IST_OFFSET_MS) / 864e5);
   for (const [kind, built, pin, word, out] of [["facts", window.FACTS, current, "Fact", "nowFact"], ["tips", window.TIPS, currentTip, "Tip", "nowTip"]]) {
     const mine = own[kind] ?? [], all = built.concat(mine), today = day % all.length, shown = pin || all[today];
     $(out).textContent = shown;
@@ -127,7 +129,7 @@ function showClasses() {
     const tr = document.createElement("tr"), edit = document.createElement("button"), del = document.createElement("button");
     for (const t of [facName(c.owner), c.course, c.year, c.section, c.subject, (c.date ? c.date.split("-").reverse().join("-") + " · " : "") + (c.timing || "Not set"), c.students.length]) tr.insertCell().textContent = t;
     edit.textContent = "Edit"; del.textContent = "Remove";
-    edit.onclick = () => { editing = c.id; $("cFac").value = c.owner; $("cCourse").value = c.course; $("cYear").value = c.year; $("cTime").value = c.timing ?? ""; $("cDate").value = c.date ?? ""; $("cSection").value = c.section; $("cSubject").value = c.subject; $("cStudents").value = c.students.join("\n"); $("cSave").textContent = "Save changes"; $("cFac").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    edit.onclick = () => { editing = c.id; $("cFac").value = c.owner; $("cCourse").value = c.course; $("cYear").value = c.year; $("cTime").value = c.timing ?? ""; $("cDate").value = c.date ?? ""; $("cSection").value = c.section; $("cSubject").value = c.subject; $("cCode").value = c.code ?? ""; $("cType").value = c.type ?? "Theory"; $("cStudents").value = c.students.join("\n"); $("cSave").textContent = "Save changes"; $("cFac").scrollIntoView({ behavior: "smooth", block: "center" }); };
     del.onclick = () => confirm("Remove this class?") && deleteDoc(doc(db, "classes", c.id)).catch(e => $("cNote").textContent = e.message);
     tr.insertCell().append(edit, del); return tr;
   }));
@@ -138,10 +140,11 @@ $("cNew").onclick = () => { clearClass(); $("cNote").textContent = ""; };
 $("cSave").onclick = async () => {
   const note = t => $("cNote").textContent = t;
   // accepts "Roll, Name" or two columns pasted from Excel; a heading row is skipped
+  const normalizeRoll = s => String(s).replace(/\s+/g, "").toUpperCase();
   const lines = $("cStudents").value.split("\n").map(l => l.trim()).filter(l => l && !/^roll\s*(no|number)?\b/i.test(l));
   const parsed = lines.map(l => l.match(/^([^\s,]*\d[^\s,]*)(?:\s*,\s*|\s+)([^\s,].*)$/));
-  const students = parsed.map((m, i) => m ? `${m[1]}, ${m[2].replace(/\s+/g, " ")}` : lines[i]); // saved as "Roll, Name"
-  const data = { owner: $("cFac").value, course: $("cCourse").value, year: $("cYear").value, section: $("cSection").value.trim(), subject: $("cSubject").value.trim(), timing: $("cTime").value, date: $("cDate").value, students };
+  const students = parsed.map((m, i) => m ? `${normalizeRoll(m[1])}, ${m[2].replace(/\s+/g, " ")}` : lines[i]); // saved as "Roll, Name" with normalized roll
+  const data = { owner: $("cFac").value, course: $("cCourse").value, year: $("cYear").value, section: $("cSection").value.trim(), subject: $("cSubject").value.trim(), code: $("cCode").value.trim(), type: $("cType").value, timing: $("cTime").value, date: $("cDate").value, students };
   const rolls = students.map(l => l.split(",")[0].trim().toUpperCase());
   const bad = lines[parsed.indexOf(null)], twice = rolls.find((r, i) => rolls.indexOf(r) !== i);
   if (!data.owner || !data.date || !data.timing || !data.section || !data.subject || !students.length) return note("Choose a faculty and add the date, timing, section, subject and students.");
@@ -149,7 +152,7 @@ $("cSave").onclick = async () => {
   if (twice) return note(`Roll No ${twice} appears more than once.`);
   try {
     await (editing ? setDoc(doc(db, "classes", editing), data) : addDoc(collection(db, "classes"), data));
-    clearClass(); note("Class saved for " + facName(data.owner) + ".");
+    clearClass(); $("cCode").value = ""; $("cType").value = "Theory"; note("Class saved for " + facName(data.owner) + ".");
   } catch { note("Could not save. Publish the new Firestore rules."); }
 };
 function userRow(u) {
@@ -160,7 +163,9 @@ function userRow(u) {
   v.textContent = "View profile"; v.onclick = () => viewProfile(u).catch(e => say(e.message));
   b.textContent = u.blocked ? "Unblock" : "Block"; b.className = u.blocked ? "" : "no";
   b.onclick = () => updateDoc(doc(db, "users", u.id), { blocked: !u.blocked }).catch(e => say(e.message));
-  tr.insertCell().append(v, b); return tr;
+  const x = document.createElement("button");
+  x.textContent = "Delete"; x.className = "no"; x.onclick = () => removeUser(u, x);
+  tr.insertCell().append(v, b, x); return tr;
 }
 function show() {
   const role = $("role").value, q = $("find").value.trim().toLowerCase();
@@ -178,25 +183,42 @@ function show() {
   showClasses();
 }
 $("role").onchange = $("find").oninput = show;
+// Removes everything the portal holds about one user. The login itself is deleted in Firebase Console.
+async function removeUser(u, button) {
+  const clean = t => String(t ?? "").replace(/\s+/g, "").toUpperCase(), student = u.role === "student";
+  const key = student ? clean(u.extra) : String(u.email ?? "").trim();
+  const typed = prompt(`Delete ${u.name} for ever? This cannot be undone.\nType ${key} to confirm.`);
+  if (typed === null) return;
+  if (!key || clean(typed) !== clean(key)) return alert("That does not match. Nothing was deleted.");
+  button.disabled = true; button.textContent = "Deleting…";
+  try {
+    if (student) {
+      for (const field of ["present", "absent"]) {
+        const found = await getDocs(query(collection(db, "attendance"), where(field, "array-contains", key)));
+        for (const d of found.docs) await updateDoc(d.ref, { [field]: arrayRemove(key) });
+      }
+      for (const d of (await getDocs(collection(db, "classes"))).docs) {
+        const list = d.data().students ?? [], left = list.filter(l => clean(l.split(",")[0]) !== key);
+        if (left.length !== list.length) await updateDoc(d.ref, { students: left });
+      }
+    }
+    for (const d of (await getDocs(query(collection(db, "tickets"), where("uid", "==", u.id)))).docs) await deleteDoc(d.ref);
+    const email = String(u.email ?? "").trim().toLowerCase();
+    if (email) {
+      const token = (await getDoc(doc(db, "requests", email))).data()?.token;
+      if (token) await deleteDoc(doc(db, "status", token));
+      await deleteDoc(doc(db, "status", email)); await deleteDoc(doc(db, "requests", email));
+    }
+    for (const name of ["profiles", "extras", "users"]) await deleteDoc(doc(db, name, u.id)); // users last, so a failed run can be repeated
+    alert(`${u.name}: portal data deleted.\n\nLast step: Firebase Console > Authentication > Users, search ${u.email} and delete that account.`);
+  } catch (e) {
+    button.disabled = false; button.textContent = "Delete";
+    alert(`Could not delete everything (${e.code || e.message}). Publish the new Firestore rules and try again.`);
+  }
+}
 async function viewProfile(u) {
   const p = { ...(await getDoc(doc(db, "profiles", u.id))).data(), ...(await getDoc(doc(db, "extras", u.id))).data() };
-  const add = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
-  const box = add(document.body, "dialog");
-  box.onclose = () => box.remove();
-  add(box, "h2", { textContent: u.name });
-  if (p.photo?.startsWith("data:image/jpeg;base64,")) {
-    add(box, "img", { src: p.photo, alt: "Profile photo", width: 180 });
-    add(add(box, "p"), "a", { href: p.photo, download: String(u.extra || u.name).replace(/[^\w-]+/g, "_") + ".jpg", textContent: "⬇ Download photo" });
-  } else add(box, "p", { textContent: "No photo saved yet." });
-  for (const [key, label] of [["mobile", "Mobile"], ["dob", "Date of birth"], ["blood", "Blood group"], ["address", "Address"], ["parent", "Parent"], ["parentMobile", "Parent’s mobile"], ["designation", "Designation"], ["specialization", "Specialization"], ["joined", "Date of joining"], ["experience", "Experience (years)"], ["pci", "PCI registration"], ["publications", "Publications and patents"], ["events", "Conferences and awards"], ["qualification", "Qualification"], ["course", "Course"], ["year", "Year"], ["semester", "Semester"], ["section", "Section"], ["batch", "Batch"], ["about", "About"], ["skills", "Skills"], ["gender", "Gender"], ["nationality", "Nationality"], ["tongue", "Mother tongue"], ["languages", "Languages"], ["permanent", "Permanent address"], ["father", "Father"], ["fatherMobile", "Father’s mobile"], ["mother", "Mother"], ["motherMobile", "Mother’s mobile"], ["sscSchool", "SSC school"], ["sscYear", "SSC year"], ["sscMarks", "SSC marks"], ["interSchool", "Inter/Diploma college"], ["interYear", "Inter/Diploma year"], ["interMarks", "Inter/Diploma marks"], ["admYear", "Admission year"], ["admType", "Admission type"], ["stay", "Stay"], ["interest", "Area of interest"], ["plans", "Higher study plans"], ["exName", "Emergency contact"], ["exRelation", "Relation"], ["exPhone", "Emergency phone"]])
-    if (p[key]) add(box, "p", { textContent: label + ": " + p[key] });
-  for (const [key, label] of [["linkedin", "LinkedIn"], ["resume", "Resume"]])
-    if (p[key]?.startsWith("https://")) add(add(box, "p"), "a", { href: p[key], target: "_blank", rel: "noopener", textContent: "🔗 " + label });
-  let won = []; try { won = JSON.parse(p.achievements || "[]"); } catch {}
-  for (const a of won) if (/^https:\/\/(drive|docs)\.google\.com\//.test(a.url)) add(add(box, "p"), "a", { href: a.url, target: "_blank", rel: "noopener", textContent: "🏆 " + a.type + ": " + a.title });
-  for (const d of p.docs ?? []) if (/^https:\/\/(drive|docs)\.google\.com\//.test(d.url)) add(add(box, "p"), "a", { href: d.url, target: "_blank", rel: "noopener", textContent: "📄 " + d.title });
-  add(box, "button", { className: "go", textContent: "Close", onclick: () => box.close() });
-  box.showModal();
+  showProfile(u, p);
 }
 const go = $("login").querySelector(".go"), busy = on => { go.disabled = on; go.classList.toggle("busy", on); };
 $("login").onsubmit = async e => {
@@ -305,4 +327,4 @@ function row(r) {
   };
   box.insertCell().append(ok, no); return box;
 }
-</script><script src="facts.js"></script><script src="ui.js"></script><script src="theme.js"></script><script type="module" src="notice.js"></script><script type="module" src="tickets.js"></script><script type="module" src="admin-menu.js"></script></body></html>
+</script><script src="facts.js"></script><script src="ui.js"></script><script src="theme.js"></script><script type="module" src="notice.js"></script><script type="module" src="tickets.js"></script><script type="module" src="excel.js"></script><script type="module" src="admin-menu.js"></script></body></html>

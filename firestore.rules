@@ -4,7 +4,7 @@ service cloud.firestore {
     // Two Principals only: their emails go here (lowercase)
     function isPrincipal() {
       return request.auth != null &&
-        request.auth.token.email in ['kanikegopikrishnamiper@gmail.com', 'second.principal@example.com'] &&
+        request.auth.token.email in ['kanikegopikrishnamiper@gmail.com'] &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'principal';
     }
     function isAdmin() {
@@ -37,7 +37,8 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /profiles/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow delete: if isAdmin();
+      allow read: if isAdmin() || isPrincipal() || (request.auth != null && request.auth.uid == uid);
       allow write: if request.auth != null && request.auth.uid == uid
         && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true
         && request.resource.data.keys().hasOnly(['photo','mobile','dob','blood','address','parent','parentMobile','about','course','year','semester','designation','qualification','section','batch','hideNotice','hideFact','skills','startPage','clock','linkedin','github','resume','gender','nationality','tongue','languages','permanent','father','fatherMobile','mother','motherMobile','sscSchool','sscYear','sscMarks','interSchool','interYear','interMarks','admYear','admType','stay','interest','plans','achievements','specialization','joined','experience','pci','publications','events'])
@@ -45,7 +46,8 @@ service cloud.firestore {
         && request.resource.data.get('photo', '').size() < 150000;
     }
     match /extras/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow delete: if isAdmin();
+      allow read: if isAdmin() || isPrincipal() || (request.auth != null && request.auth.uid == uid);
       allow write: if request.auth != null && request.auth.uid == uid
         && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true
         && request.resource.data.keys().hasOnly(['exName','exRelation','exPhone','exSize','exLang','exCalm','docs'])
@@ -99,7 +101,8 @@ service cloud.firestore {
       // a student sees only sessions that list their own Roll No
       function isMine() {
         let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-        let roll = me.extra.upper().replace('\\s', '');
+        // Roll numbers are stored normalized (no spaces) in users.extra and attendance arrays
+        let roll = me.extra.upper();
         return me.role == 'student' && me.get('blocked', false) != true
           && (roll in resource.data.present || roll in resource.data.absent);
       }
@@ -112,10 +115,27 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/classes/$(d.classId)).data.owner == request.auth.uid;
       }
       allow read: if isAdmin() || isPrincipal();
+      allow update: if isAdmin(); // to remove a deleted student's Roll No
       allow get: if isFaculty() && (resource == null
         || get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.owner == request.auth.uid);
-      allow create: if isFaculty() && valid();
-      allow update: if isFaculty() && valid();
+      // attendance only during the allotted timing, by the server clock in India time
+      function inTime() {
+        let d = request.resource.data;
+        let c = get(/databases/$(database)/documents/classes/$(d.classId)).data;
+        let slots = {'09.30AM-10.50AM': [570, 650], '11.10AM-12.30PM': [670, 750], '01.30PM-02.50PM': [810, 890],
+          '03.10PM-04.30PM': [910, 990], '09.30AM-12.30PM': [570, 750], '01.30PM-04.30PM': [810, 990]};
+        let now = request.time + duration.value(330, 'm');
+        let mins = now.hours() * 60 + now.minutes();
+        return d.period == c.timing && d.period in slots
+          && now.date() == timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10]))
+          && d.date == c.get('date', '') // only on the allotted date
+          && mins >= slots[d.period][0] && mins < slots[d.period][1] + 2;
+      }
+      allow create: if isFaculty() && valid() && inTime();
+      allow update: if isFaculty() && valid() && inTime();
+      // filling in class details on older records is allowed at any time
+      allow update: if isFaculty() && resource.data.owner == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['faculty', 'code', 'type', 'course', 'year', 'section']);
     }
   }
 }

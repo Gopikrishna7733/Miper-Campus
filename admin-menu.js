@@ -28,6 +28,7 @@ body.admin.in .mshade.show{display:block;position:fixed;inset:0;z-index:24;backg
     else if (title === "Pending requests") section = "pending";
     else if (title === "Find users") section = "users";
     else if (title === "Notice board") section = "notice";
+    else if (title === "Download data") section = "excel";
     node.dataset.page = node.id === "tickets" ? "messages" : node === out ? "none" : section;
   }
   const menu = el("div", { className: "amenu", role: "navigation" });
@@ -46,7 +47,7 @@ body.admin.in .mshade.show{display:block;position:fixed;inset:0;z-index:24;backg
     out.classList.add("off"); role.classList.add("off");
     menu.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === button));
   }
-  const items = [["📊 Overview", "stats"], ["📝 Pending requests", "pending"], ["📚 Allot classes", "classes"], ["🔗 Attendance links", "links"], ["✅ Attendance records", "records"], ["🎓 Students", "users", "student"], ["🧑‍🏫 Faculty", "users", "faculty"], ["✉️ User messages", "messages"], ["📢 Notice board", "notice"], ["💡 Fact of the day", "fact"]];
+  const items = [["📊 Overview", "stats"], ["📝 Pending requests", "pending"], ["📚 Allot classes", "classes"], ["🔗 Attendance links", "links"], ["✅ Attendance records", "records"], ["🎓 Students", "users", "student"], ["🧑‍🏫 Faculty", "users", "faculty"], ["✉️ User messages", "messages"], ["📢 Notice board", "notice"], ["💡 Fact of the day", "fact"], ["📥 Download Excel", "excel"]];
   for (const [label, page, filter] of items) {
     const b = el("button", { type: "button", textContent: label });
     b.onclick = () => open(b, page, filter); menu.append(b);

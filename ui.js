@@ -18,7 +18,8 @@ if (old) {
   const box = make("button", { id: "fact", type: "button" });
   const title = make("b", {}), text = make("span", {}), hint = make("small", {});
   box.append(title, text, hint); old.replaceWith(box);
-  const day = Math.floor((Date.now() + 19800000) / 864e5); // changes at midnight IST
+  const IST_OFFSET_MS = 19_800_000;
+  const day = Math.floor((Date.now() + IST_OFFSET_MS) / 864e5); // changes at midnight IST
   let list, i, timer, last;
   const type = (heading, line = list[i]) => {
     clearInterval(timer); title.textContent = "💡 " + heading; box.ariaLabel = heading + ": " + line;
